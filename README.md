@@ -2,6 +2,6 @@
 
 Interactive ops tracker for COCO Systems LLC — quests, map, inventory, bestiary, revenue.
 
-Open `coco-codex.html` in any browser. Progress (checked side quests + notes) saves locally in that browser's storage.
+Live: https://crmconsultco.github.io/coco-codex/
 
-Private repo — for Coco's remote access, not for client distribution.
+Progress (checked side quests + notes) saves locally in whatever browser you open it in — nothing is sent anywhere. Public repo so it's viewable as a page; there's no client-identifying or sensitive data in it.
