@@ -1,0 +1,3814 @@
+<!DOCTYPE html>
+<!--
+  COCO SYSTEMS CODEX v1 · interactive · offline · no secrets
+  SYNC (5 steps): 1) In any session with Notion + Projects access, say "sync the codex".
+  2) That session re-queries Notion Tasks + Online Leads and re-reads the decisions log, menu, playbook and saved replies.
+  3) It regenerates ONLY the `const CODEX = {...}` block below and bumps `synced`. It must NOT touch PROGRESS_KEY or any UI/interactivity code.
+  4) Replace this file. Progress checkmarks and notes live in the browser (localStorage), keyed by quest id, and survive a resync automatically since they are separate from CODEX.
+  5) Notion + project docs stay the source of truth for CODEX data; this file is a viewer. The checkmarks/notes below are Coco's own personal tracking layer and are never read back into Notion or the project docs.
+  v1 change (2026-11-30): added persistent checkboxes + notes on Side Quests, and a quest-completion XP/Level readout alongside the original revenue XP bar.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COCO.SYS // Codex v1</title>
+<script>
+/* ===================== DATA BLOCK (replaced on sync) ===================== */
+const CODEX = {
+ "synced": "2026-11-30T23:58-07:00",
+ "version": "v1",
+ "stat": {
+  "mission": "The poor man's IT handyman: simple, client-owned pages, flyers, and small-business systems at a fair price. Long-term: a firm that helps people navigate the tech world.",
+  "revenue": {
+   "collected": 35,
+   "note": "Source: Notion Online Leads, Amount field on the one Paid row (Da Blu3 / Blu3 Noize Production, 10/20). That same row's own Gap note says \"$45\" for the same payment \u2014 the two numbers disagree and this sync does not resolve that, it only surfaces it (see QUESTS \u2192 side). A separate $110 figure in Company_Overview.md was the original QUOTE (domain move + PayPal deposit setup, 50% down + materials / 50% on completion), not a collected amount \u2014 that job is still ongoing, so more may be collected later. One real sale on the books right now, which matches what Coco said tonight: \u201cIt's been 4 months. One real sale.\u201d",
+   "goals": [
+    {
+     "name": "First revenue",
+     "target": 1,
+     "state": "done"
+    },
+    {
+     "name": "First real sale",
+     "target": null,
+     "state": "done",
+     "note": "Blu3 Noize / BnP, $35\u2013$45 collected (see note above), work ongoing."
+    },
+    {
+     "name": "Phase 1: $500 first cash",
+     "target": 500,
+     "state": "active",
+     "note": "Roadmap target, originally Oct 4\u201312. Still open 7 weeks later."
+    },
+    {
+     "name": "$1,000 collected (unlocked building anyway)",
+     "target": 1000,
+     "state": "active",
+     "note": "CEO lifted the building freeze outright on 11/30, ahead of hitting this number \u2014 see ceo-decisions-log.md. The $1,000 line itself is still not reached."
+    },
+    {
+     "name": "Phase 2: $2,000, repeatable",
+     "target": 2000,
+     "state": "locked"
+    },
+    {
+     "name": "Freedom number: $4,000/mo take-home",
+     "target": 5650,
+     "state": "locked",
+     "note": "About $5,650/mo gross (estimate; verify with a CPA). Monthly, not one-time."
+    }
+   ]
+  },
+  "outreach": {
+   "warmed": 3,
+   "dmed": 44,
+   "replied": 4,
+   "paid": 1,
+   "to_dm": 80,
+   "to_research": 338,
+   "followed": 98,
+   "blacklisted": 18,
+   "unfollow": 2,
+   "blocked_revisit": 1,
+   "no": 148,
+   "total": 737,
+   "note": "Live counts from Notion Online Leads, queried 11/30. The Oct 11 snapshot this file used to show had 156 total leads; there are 737 now \u2014 the pipeline grew a lot faster than it got worked. IMPORTANT: Coco said this same day (11/30) that lead tracking moved off Notion to a Google Sheet (\"IG Research Leads URLs\") and that he \"works off the sheet now.\" This sync still pulled from Notion because that's what's connected in this session \u2014 if the Sheet is now the live source, the numbers above may already be behind it. See BESTIARY \u2192 The Moved Pipeline and QUESTS \u2192 side."
+  },
+  "perks": [
+   {
+    "name": "Client owns everything",
+    "rule": "Accounts, domains, and files live in the client's name from day one. COCO gets collaborator access only and removes it at handoff unless the client is on a Care plan."
+   },
+   {
+    "name": "No required monthly fee",
+    "rule": "Public line: \"No required monthly fee. Optional care from $25/mo.\" Never write \"no monthly fee.\""
+   },
+   {
+    "name": "One honest upsell",
+    "rule": "After the yes, ask once, offer one item, plainly. If they say no, they still get the full base item. Never cripple the base item."
+   },
+   {
+    "name": "Cash first (superseded 11/30)",
+    "rule": "Originally: no new building until $1,000 is collected; only fix payment, sell, and deliver. CEO lifted this freeze outright on 11/30, ahead of hitting $1,000 \u2014 see ceo-decisions-log.md. Kept here for history, not as a current rule."
+   },
+   {
+    "name": "No deposit, no work",
+    "rule": "Under $100 = 100% up front. $100+ = 50/50."
+   },
+   {
+    "name": "Clients 18+",
+    "rule": "Terms: clients must be at least 18. Public copy says \"ALL Content Creators\", never \"18+\", \"adult\", or \"NSFW\"."
+   },
+   {
+    "name": "Right payment rail",
+    "rule": "Venmo business @CRMCOCO for creators with no adult links, network, and local businesses. Adult-linking creators: Stripe only. Never PayPal for creators. Never a personal Venmo."
+   },
+   {
+    "name": "Organic and original",
+    "rule": "Content comes from real work. No trend formats, numbered-checklist Reels, \"comment KEYWORD\" bait, or anything that reads as AI-made."
+   },
+   {
+    "name": "First-person DMs",
+    "rule": "DMs, replies, saved replies, follow-ups, and comments: \"I / me / my\" (Coco). Posts, captions, site, slides, flyers: \"we\"."
+   },
+   {
+    "name": "Human-paced outreach",
+    "rule": "Max 20 DMs a day, 3\u20135 minutes apart. Warm on day 1, DM on day 2. Stop at \"Try again later\". No scraping."
+   },
+   {
+    "name": "Change orders",
+    "rule": "Anything outside agreed scope is quoted in writing first, at the normal rate +15%."
+   },
+   {
+    "name": "Entry cheap, profit in options",
+    "rule": "Entry items are priced to cover the business; profit comes from optional add-ons and premium tiers."
+   },
+   {
+    "name": "Referral reward",
+    "rule": "10% standard, cash, paid until monthly revenue passes the $5,000 freedom milestone. 15% on 11/30 only (Cyber Monday)."
+   },
+   {
+    "name": "3-strike unfollow, by the numbers not by memory",
+    "rule": "Unfollow only after 3 of Coco's messages go unanswered (corrected 10/25), never after one follow-up. A \"Keep\" exception checkbox exists in Notion for personal contacts who shouldn't be auto-unfollowed \u2014 see BESTIARY \u2192 The Phantom Checkbox for a live gap in that checkbox."
+   },
+   {
+    "name": "\u201cPeers,\u201d not \u201ccompetitors\u201d",
+    "rule": "House language choice: other small operators in the same space are peers, not competitors."
+   }
+  ],
+  "capacity": [
+   {
+    "name": "Hourly rates",
+    "value": "$150/hr standard \u00b7 $100/hr first job \u00b7 $75/hr friends & family"
+   },
+   {
+    "name": "Hours",
+    "value": "Max 40 hrs/week. Realistic billable capacity about 100\u2013120 hrs/month."
+   },
+   {
+    "name": "Freedom number math",
+    "value": "$4,000/mo take-home \u2248 $5,650 gross \u2248 38 billable hrs/month at $150/hr (estimate)."
+   },
+   {
+    "name": "Quick Page time cap",
+    "value": "14 minutes hard cap, target 10. Log actual time. Dry run not timed yet (P0-5)."
+   },
+   {
+    "name": "Care seats",
+    "value": "Start at about 10 hrs/month of care time (about 40 Care seats). Waitlist when full; never bump members."
+   },
+   {
+    "name": "Response times",
+    "value": "Lead DMs within 1 hour. Care replies within 2 business days, same day if a site is down."
+   },
+   {
+    "name": "Free real flyers",
+    "value": "Max 5 a week, only after a reply and age confirmed."
+   },
+   {
+    "name": "Revisions",
+    "value": "Quick Page 1 round. Link pages and builds 2 rounds."
+   }
+  ]
+ },
+ "inv": {
+  "services": [
+   {
+    "name": "$1 Link Check",
+    "price": "$1",
+    "line": "Creative",
+    "includes": "Audit of an existing bio link, 3 fixes back within 10 minutes.",
+    "upsell": "Quick Page $25",
+    "sop": "Entry offer for everyone."
+   },
+   {
+    "name": "Quick Page",
+    "price": "$25",
+    "line": "Creative",
+    "includes": "Template link page (1 of 3 templates), up to 6 links, free address, 1 revision, 48-hour delivery, 14-min build cap. Paid 100% up front.",
+    "upsell": "Own domain +$25",
+    "sop": "link-template.html"
+   },
+   {
+    "name": "Link page on own domain",
+    "price": "$50 ($25 up front, $25 on delivery)",
+    "line": "Creative",
+    "includes": "Quick Page on the client's own domain, registered in their name (~$20/yr, client pays). Not $25+$50 \u2014 $50 all-in per the 11-15 ladder.",
+    "upsell": "Booking button +$25",
+    "sop": ""
+   },
+   {
+    "name": "Custom page",
+    "price": "from $150",
+    "line": "Creative",
+    "includes": "Fully custom design. \"Fully custom\" only ever describes this tier.",
+    "upsell": "Care $25/mo at delivery",
+    "sop": ""
+   },
+   {
+    "name": "Rave flyer",
+    "price": "First free \u00b7 then $15 (first 5 paid) \u00b7 then $20",
+    "line": "Creative",
+    "includes": "90s-style rave flyer. Free real flyers only after a reply, max 5/week. Real names/photos need written OK.",
+    "upsell": "Animated flyer +$25 \u00b7 social size set +$10",
+    "sop": "Rave Flyer Maker (presets)"
+   },
+   {
+    "name": "Instructions (upload/deploy)",
+    "price": "$10",
+    "line": "Creative",
+    "includes": "How to upload the page to Cloudflare / wherever it's hosted.",
+    "upsell": "Bundled free in the $50 Link Bundle",
+    "sop": ""
+   },
+   {
+    "name": "Free 2-minute Google audit",
+    "price": "Free",
+    "line": "Practical",
+    "includes": "Used in business DMs and walk-ins.",
+    "upsell": "Google cleanup $125",
+    "sop": ""
+   },
+   {
+    "name": "Google Business Profile cleanup",
+    "price": "$125",
+    "line": "Practical",
+    "includes": "Hours, categories, photos, services, links, basic posts.",
+    "upsell": "Review link + QR card $95",
+    "sop": ""
+   },
+   {
+    "name": "Review link + QR card",
+    "price": "$95",
+    "line": "Practical",
+    "includes": "Review link and a QR card for the counter. No incentives (Google policy).",
+    "upsell": "Auto review requests $195",
+    "sop": ""
+   },
+   {
+    "name": "Auto review requests",
+    "price": "$195",
+    "line": "Practical",
+    "includes": "Automatic review request when a job is marked done.",
+    "upsell": "Care plan",
+    "sop": ""
+   },
+   {
+    "name": "Booking setup",
+    "price": "$295",
+    "line": "Practical",
+    "includes": "Booking form \u2192 client's Google Calendar, email reminders. Text reminders +$125 plus carrier fees.",
+    "upsell": "SMS reminders +$125",
+    "sop": ""
+   },
+   {
+    "name": "Missed-call text-back",
+    "price": "$145",
+    "line": "Practical",
+    "includes": "Business number + automatic text-back. Carrier fees paid by client.",
+    "upsell": "Booking setup $295",
+    "sop": ""
+   },
+   {
+    "name": "One-page business site",
+    "price": "from $295",
+    "line": "Practical",
+    "includes": "Single-page site for a local business.",
+    "upsell": "Care $25/mo",
+    "sop": ""
+   },
+   {
+    "name": "QR card (provisional)",
+    "price": "$10",
+    "line": "Practical",
+    "includes": "Micro-offer.",
+    "upsell": "Review link $95",
+    "sop": ""
+   },
+   {
+    "name": "Google Fix (provisional)",
+    "price": "$20",
+    "line": "Practical",
+    "includes": "Single listing fix.",
+    "upsell": "Google cleanup $125",
+    "sop": ""
+   },
+   {
+    "name": "Studio Check",
+    "price": "$195 (credited toward a setup)",
+    "line": "Systems",
+    "includes": "Off the public menu, CRM-lane leads only (tattoo/upholstery shops etc).",
+    "upsell": "Full build",
+    "sop": "Scope sheet needed \u2014 see Manifesto \u00a74."
+   },
+   {
+    "name": "Shop Operating System",
+    "price": "$3,995",
+    "line": "Systems",
+    "includes": "PARKED \u2014 do not quote. Revisit after the first real CRM build. Attorney review required before the first build.",
+    "upsell": "Care / retainer",
+    "sop": "Not written"
+   },
+   {
+    "name": "Session time",
+    "price": "$150/hr \u00b7 $100 first job \u00b7 $75 F&F",
+    "line": "Systems",
+    "includes": "Hourly help, quoted first.",
+    "upsell": "Retainer blocks",
+    "sop": "n/a"
+   },
+   {
+    "name": "RETIRED: PAGE PRO $1,195",
+    "price": "\u2014",
+    "line": "Retired",
+    "includes": "Multi-page sites are now a custom quote at the hourly rate.",
+    "upsell": "\u2014",
+    "sop": "\u2014"
+   },
+   {
+    "name": "RETIRED: $99 link page upgrade",
+    "price": "\u2014",
+    "line": "Retired",
+    "includes": "Replaced by Custom page from $150.",
+    "upsell": "\u2014",
+    "sop": "\u2014"
+   },
+   {
+    "name": "RETIRED: Systems Care $195/mo, Site Care $19-29",
+    "line": "Retired",
+    "price": "\u2014",
+    "includes": "CRM clients use Priority ($100/mo) or a retainer. Everyone else uses the care ladder.",
+    "upsell": "\u2014",
+    "sop": "\u2014"
+   },
+   {
+    "name": "NOT ON MENU: Squarespace pages",
+    "price": "\u2014",
+    "line": "Retired",
+    "includes": "Not offered (carries a monthly fee).",
+    "upsell": "\u2014",
+    "sop": "\u2014"
+   }
+  ],
+  "addons": [
+   {
+    "name": "Own domain",
+    "price": "+$25",
+    "includes": "Registered in the client's name; ~$20/yr renewal."
+   },
+   {
+    "name": "Booking / inquiry form",
+    "price": "+$25",
+    "includes": "Form button on the page."
+   },
+   {
+    "name": "Email sign-up hookup",
+    "price": "+$15",
+    "includes": "Connects a sign-up to the client's list."
+   },
+   {
+    "name": "Music / video embed",
+    "price": "+$10 each, or +$20 for up to 3",
+    "includes": "SoundCloud, YouTube, etc."
+   },
+   {
+    "name": "Extra links",
+    "price": "+$10",
+    "includes": "Up to 10 more links."
+   },
+   {
+    "name": "Animated flyer",
+    "price": "+$25",
+    "includes": "Motion version of a flyer."
+   },
+   {
+    "name": "Flyer social size set",
+    "price": "+$10",
+    "includes": "Post, Story, and other sizes."
+   },
+   {
+    "name": "Rush (24 hours)",
+    "price": "+$15",
+    "includes": "Delivery within 24 hours."
+   },
+   {
+    "name": "SMS reminders",
+    "price": "+$125 + carrier fees",
+    "includes": "Add-on to booking setup."
+   },
+   {
+    "name": "Change order",
+    "price": "Rate +15%",
+    "includes": "Anything outside the agreed scope, quoted in writing first."
+   }
+  ],
+  "care": [
+   {
+    "name": "Supporter",
+    "price": "$1/mo",
+    "includes": "Peeks + newsletter. Fan support, not care. No service owed."
+   },
+   {
+    "name": "Patreon level",
+    "price": "$5/mo",
+    "includes": "Group Q&A and template drops. No 1-on-1."
+   },
+   {
+    "name": "Monitoring",
+    "price": "$50/yr",
+    "includes": "Uptime/link check + domain-renewal reminder."
+   },
+   {
+    "name": "Care",
+    "price": "$25/mo or $250/yr",
+    "includes": "Up to 15 min of changes a month + monitoring."
+   },
+   {
+    "name": "Full service",
+    "price": "$50/mo",
+    "includes": "Up to 20 min of changes a month + priority reply."
+   },
+   {
+    "name": "Priority remote",
+    "price": "$100/mo",
+    "includes": "Priority remote support. Onsite billed at $150/hr, 1-hr minimum."
+   },
+   {
+    "name": "10-hr retainer block",
+    "price": "$1,350/mo",
+    "includes": "10 hours, 10% off rate."
+   },
+   {
+    "name": "20-hr retainer block",
+    "price": "$2,550/mo",
+    "includes": "20 hours, 15% off. Max per client."
+   },
+   {
+    "name": "Care rules",
+    "price": "\u2014",
+    "includes": "All optional, cancel anytime, no fee. Rate held 12 months; 30 days' notice before changes."
+   }
+  ],
+  "tools": [
+   {
+    "name": "Codex (this file)",
+    "where": "coco-codex.html",
+    "notes": "Resynced 11/30 from live Notion + project docs. Interactive now \u2014 quests save progress in this browser."
+   },
+   {
+    "name": "Client Scoping Manifesto (new, 11/30)",
+    "where": "coco-manifesto.html (same folder)",
+    "notes": "Interactive scoping wizard: Intake \u2192 Tiering \u2192 Scope Sheet \u2192 Escalation \u2192 Handoff. Open it for any new lead that's about to become a real quote."
+   },
+   {
+    "name": "Quick Page template",
+    "where": "claude/site-files/link-template.html",
+    "notes": "Base for $25/$50 pages."
+   },
+   {
+    "name": "Rave Flyer Maker",
+    "where": "COCO-Rave-Flyer-Maker.html",
+    "notes": "Era \u00d7 genre presets."
+   },
+   {
+    "name": "Saved replies",
+    "where": "claude/marketing-saved-replies-2026-10-09.md",
+    "notes": "/link /check /flyer /made /pay /legit /later + upsells."
+   },
+   {
+    "name": "House style guide",
+    "where": "claude/marketing-style-guide.md",
+    "notes": "We-voice for posts, I-voice for DMs, Oxford comma, prices."
+   },
+   {
+    "name": "Notion: Online Leads",
+    "where": "collection://6009bb8e-6357-4fa4-9b06-0da72f384c7d",
+    "notes": "737 rows live (11/30). Source of truth for leads \u2014 see MAP."
+   },
+   {
+    "name": "Notion: Tasks",
+    "where": "collection://3b7fb314-f4b5-405a-b766-f5f6cd30e803",
+    "notes": "\u26a0 Abandoned. Every open row is dated Oct 7-11; nothing from November exists here at all, even though a huge amount of real work happened since. See BESTIARY \u2192 The Dead Task List. Don't trust this board for \"what's open\" \u2014 the decisions log and this Codex's own QUESTS are the current source."
+   },
+   {
+    "name": "CEO decisions log",
+    "where": "Project: 00_Company_Operating_Hub/ceo-decisions-log.md",
+    "notes": "The real, current source of truth for standing rules and recent calls. Newest entry wins."
+   },
+   {
+    "name": "Offerings and Pricing",
+    "where": "Project: Offerings_and_Pricing.md",
+    "notes": "The menu this Codex's INV tab mirrors."
+   },
+   {
+    "name": "Client Ownership Promise",
+    "where": "Project: 00_Company_Operating_Hub/client-ownership-promise.md",
+    "notes": "Still DRAFT \u2014 not yet sent to a real client. Finalize wording before first real use."
+   },
+   {
+    "name": "Creator link hub",
+    "where": "crmcoco.com/follow",
+    "notes": "Live, fixed 11/30 \u2014 every internal link now points at crmcoco.com, not the old crmconsultco.com."
+   },
+   {
+    "name": "Secrets policy",
+    "where": "References only",
+    "notes": "Keys live in Script Properties or a password manager. Never in chat, code, or this file."
+   }
+  ]
+ },
+ "quests": {
+  "main": [
+   {
+    "step": "First revenue",
+    "state": "done",
+    "note": "Cleared."
+   },
+   {
+    "step": "First real sale",
+    "state": "done",
+    "note": "Blu3 Noize / BnP \u2014 $35\u2013$45 collected (figures disagree, see STAT revenue note), work still ongoing."
+   },
+   {
+    "step": "Phase 1: $500 first cash",
+    "state": "active",
+    "note": "Roadmap target, originally Oct 4\u201312. Still open 7 weeks later. One sale so far."
+   },
+   {
+    "step": "$1,000 collected",
+    "state": "active",
+    "note": "Building freeze was lifted outright on 11/30, ahead of hitting this \u2014 the $1,000 line itself is still not reached."
+   },
+   {
+    "step": "Phase 2: $2,000, repeatable",
+    "state": "locked",
+    "note": "Needs a second and third sale, not just one, to count as repeatable."
+   },
+   {
+    "step": "Freedom number: $4,000/mo take-home",
+    "state": "locked",
+    "note": "\u2248 $5,650/mo gross (estimate; verify with a CPA). Monthly, not one-time."
+   }
+  ],
+  "side": [
+   {
+    "task": "Film and edit the BnP shoutout",
+    "owner": "Coco",
+    "status": "Doing",
+    "priority": "P1",
+    "due": "2026-12-01",
+    "doc": "claude/ceo-decisions-log.md"
+   },
+   {
+    "task": "Resume broader content creation",
+    "owner": "Marketing",
+    "status": "This week",
+    "priority": "P2",
+    "due": "",
+    "doc": "claude/ceo-decisions-log.md"
+   },
+   {
+    "task": "Confirm the attorney-review dollar threshold for the Manifesto",
+    "owner": "Coco",
+    "status": "Inbox",
+    "priority": "P1",
+    "due": "",
+    "doc": "claude/client-scoping-manifesto.md"
+   },
+   {
+    "task": "Decide when client-ownership-promise.md gets signed",
+    "owner": "Coco",
+    "status": "Inbox",
+    "priority": "P2",
+    "due": "",
+    "doc": "claude/client-ownership-promise.md"
+   },
+   {
+    "task": "Say whether the lapsed Oct 31 menu lock is fine as-is",
+    "owner": "Coco",
+    "status": "Inbox",
+    "priority": "P3",
+    "due": "",
+    "doc": "claude/Offerings_and_Pricing.md"
+   },
+   {
+    "task": "Fix the Keep-exception checkboxes for INSAN3 and Carrie Shipley in Notion",
+    "owner": "Coco",
+    "status": "Blocked",
+    "priority": "P1",
+    "due": "",
+    "doc": ""
+   },
+   {
+    "task": "Resolve the $35 / $45 / $110 figure for the BnP sale",
+    "owner": "Finance",
+    "status": "Inbox",
+    "priority": "P2",
+    "due": "",
+    "doc": ""
+   },
+   {
+    "task": "Confirm whether lead tracking now lives in the \"IG Research Leads URLs\" Google Sheet instead of Notion",
+    "owner": "Coco",
+    "status": "Inbox",
+    "priority": "P1",
+    "due": "",
+    "doc": ""
+   },
+   {
+    "task": "Decide what to do with the TKANA thread (test build + $25 terms sent 10/14, no visible resolution)",
+    "owner": "Coco",
+    "status": "Inbox",
+    "priority": "P3",
+    "due": "",
+    "doc": ""
+   },
+   {
+    "task": "Re-engage or trim the 566-lead unworked bench",
+    "owner": "Marketing",
+    "status": "This week",
+    "priority": "P2",
+    "due": "",
+    "doc": ""
+   },
+   {
+    "task": "GitHub Pages \u2018Enforce HTTPS\u2019 setting (needs admin login)",
+    "owner": "Engineering",
+    "status": "Blocked",
+    "priority": "P3",
+    "due": "",
+    "doc": ""
+   },
+   {
+    "task": "Cancel or let run the stale propagation-check scheduled task",
+    "owner": "Coco",
+    "status": "Blocked",
+    "priority": "P3",
+    "due": "",
+    "doc": ""
+   }
+  ]
+ },
+ "notes": [
+  {
+   "date": "2026-10-11",
+   "title": "Voice + originality, Codex approved",
+   "doc": "claude/ceo-decisions-log.md",
+   "bullets": [
+    "DMs first person (I/me/my); posts, site, flyers stay \"we\".",
+    "Organic and original only: no trend formats, checklist Reels, comment bait, or AI-looking content.",
+    "Coco's outreach voice guide built from his real messages only.",
+    "Build security checklist added to the delivery playbook (\u00a79a).",
+    "Codex v0 approved as a freeze exception: offline, read-only, no secrets."
+   ]
+  },
+  {
+   "date": "2026-10-10",
+   "title": "Menu lock (D7) + payment rail for DJs",
+   "doc": "claude/ceo-decisions-log.md",
+   "bullets": [
+    "Custom page from $150; one-page business site from $295.",
+    "Rave flyer: first free, $15 for first 5 paid, then $20. Free real flyers max 5/week.",
+    "Add-ons approved (booking +$25, email +$15, embeds, extra links, animated flyer, size set, rush).",
+    "$99 retired; $5 Google check dropped for the free 2-minute audit.",
+    "Venmo business @CRMCOCO OK for non-adult creators; adult-linking creators Stripe only.",
+    "Mahalo Wubz OK as a promo build with written OK; never labeled family.",
+    "Menu locked until Oct 31 unless a sale proves a price wrong."
+   ]
+  },
+  {
+   "date": "2026-10-09",
+   "title": "Site launch rulings (E1\u2013E11)",
+   "doc": "claude/ceo-decisions-log.md",
+   "bullets": [
+    "Refund rules approved; footer: \"Refunds: see Terms.\"",
+    "Contact email info@crmconsultco.com everywhere.",
+    "Age line only in Terms (clients 18+).",
+    "Change orders: normal rate +15%, quoted in writing.",
+    "P0-1/3/5/6/7 count as sales infrastructure."
+   ]
+  },
+  {
+   "date": "2026-10-09",
+   "title": "Care + subscription ladder, capacity",
+   "doc": "claude/ceo-decisions-log.md",
+   "bullets": [
+    "Freedom number $4,000/mo take-home (~$5,650 gross).",
+    "Care ladder from $1 supporter to 20-hr retainer; all optional, cancel anytime.",
+    "Public line: \"No required monthly fee. Optional care from $25/mo.\"",
+    "Seat caps: about 40 Care seats to start."
+   ]
+  },
+  {
+   "date": "2026-10-09",
+   "title": "Brand architecture, menu, hosting (D1\u2013D7)",
+   "doc": "claude/ceo-decisions-log.md",
+   "bullets": [
+    "Instagram is @coco.systems for good; /follow hotfix before any DMs.",
+    "COCO Systems for everything; RED_OS is a visual style only.",
+    "Legal/payments say COCO Systems LLC; trade name filed after first paid job.",
+    "Content mix 2 creative : 1 practical.",
+    "Own-domain SOP (D5) approved; hosting moves to Cloudflare Pages after week 1 of DMs (D6)."
+   ]
+  },
+  {
+   "date": "2026-10-02",
+   "title": "Payment routing + Engineering answers",
+   "doc": "claude/ceo-decisions-log.md",
+   "bullets": [
+    "Backup payment: Zelle/bank into Partner CU; Stripe Payment Links as card fallback.",
+    "Quick Page: 14-minute hard cap, target 10, 1 revision.",
+    "Be truthful with any processor about the business."
+   ]
+  },
+  {
+   "date": "2026-10-01",
+   "title": "Quick Page defined",
+   "doc": "claude/ceo-decisions-log.md",
+   "bullets": [
+    "$25, 100% up front, template only, up to 6 links, free address in the client's account, 48 hours.",
+    "All offers run under COCO Systems LLC."
+   ]
+  },
+  {
+   "date": "2026-09-30",
+   "title": "Menu conflicts, change-order fee, referrals",
+   "doc": "claude/ceo-decisions-log.md",
+   "bullets": [
+    "Change-order fee: rate +15%, quoted first.",
+    "Referral reward: $50 credit per paying referral, no cash.",
+    "Review link $95; auto requests $195; booking $295 (email); SMS +$125; missed-call text-back $145."
+   ]
+  },
+  {
+   "date": "2026-09-26",
+   "title": "Rates + pricing structure",
+   "doc": "claude/ceo-decisions-log.md",
+   "bullets": [
+    "Hourly: $150 standard, $100 first job, $75 friends & family.",
+    "Every service priced \u00e0 la carte; bundles and tenure save the client money.",
+    "Income goal: median $4,000/month take-home.",
+    "Open: right-to-refuse clause + documented community rate."
+   ]
+  },
+  {
+   "date": "2026-10-03",
+   "title": "Cash-first roadmap",
+   "doc": "claude/roadmap-2026-10-03.md",
+   "bullets": [
+    "Phase 0: get paid. Phase 1: $500 (Oct 4\u201312). Phase 2: $2,000 (Oct 13\u201331). Phase 3: build again after $1,000.",
+    "Daily scoreboard: asks made \u00b7 $ collected \u00b7 jobs delivered. If asks < 10/day, nothing else matters."
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "title": "Domain root cause found, BnP shoutout confirmed next, manifesto written, Codex resynced",
+   "doc": "claude/ceo-decisions-log.md",
+   "bullets": [
+    "Real root cause of the domain bug: site-wide hardcoded old-domain internal links, not just the Cloudflare redirect. Fixed, deployed, verified live.",
+    "BnP shoutout confirmed as the next content task (assets already staged); broader content creation resumes after.",
+    "\u201cIt's been 4 months. One real sale.\u201d \u2014 client-scoping-manifesto.md written: intake, tiering, scope sheet, escalation triggers, handoff checklist.",
+    "Codex resynced live from Notion: 737 leads now (was 156 on 10/11). Surfaced: a $35/$45/$110 figure conflict on the one real sale, a Keep-exception checkbox gap for two personal contacts, Notion Tasks abandoned since ~10/11, and a same-day note that lead tracking may have moved to a Google Sheet.",
+    "Both this file and the new Manifesto file are now interactive: progress saves in this browser (localStorage), not just in Notion or the project docs."
+   ]
+  }
+ ],
+ "map": [
+  {
+   "lead": "DXRTY! (dxrtyofficial)",
+   "handle": "dxrtyofficial",
+   "city": "Las Vegas",
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "Blacklisted",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": "2026-10-23",
+   "dm_attempts": 3,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Bio link is a posh.vip ticket page for one event \u2014 dead end once the show passes. 5.8K followers, no permanent home page. Warm: followed by katkalaniiie + mahalowubz. | Blocked permanently, Coco's call, 11/30."
+  },
+  {
+   "lead": "defjammedia__",
+   "handle": "defjammedia__",
+   "city": null,
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Blacklisted",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Music promotion and artist-branding company, 191K followers, no link in bio. Service business; the owned page is a sales page for its own offers. Check its site first."
+  },
+  {
+   "lead": "BVERA (bveraaa)",
+   "handle": "bveraaa",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "BLACKLISTED (Coco, 10/11): Rave House roster (represented by @ravehouse_talent). Never DM, comment, tag, or design for. Source: Coco list, 10 Oct"
+  },
+  {
+   "lead": "Dubstep Degenerates (dubstep_degenerates)",
+   "handle": "dubstep_degenerates",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "BLACKLISTED (Coco, 10/11): Rave House roster (ROODBOY is half of it)."
+  },
+  {
+   "lead": "ih8tox",
+   "handle": "ih8tox",
+   "city": "Las Vegas NV \u2014 plays Audio Bar, Area15, Oddyssey",
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Riddim DJ/Producer, 1,958 followers, 43 posts. Rented Linktree, bookings toxictheproducer@gmail.com. Founder of a collective. Debut EP VIDEODROME out Oct 8. | 11/15: BLACKLISTED per Coco \u2014 Bass Surge associate, and the standing rule now extends to Bass Surge's associates, not just Bass Surge itself. Evidence: his Nov\u2026"
+  },
+  {
+   "lead": "Isabel (izaaughh)",
+   "handle": "izaaughh",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Isabel \u2014 multi-genre DJ and producer, hard techno. 885 followers, 18 posts. No link in bio, bookings by DM. | Browsed 11/16. Follow state CONFIRMED (Following). *** BLACKLISTED \u2014 BASS SURGE, unambiguous, same treatment as SGAS. She tags and thanks them across MULTIPLE posts on her MAIN account, not one stray mention:\u2026"
+  },
+  {
+   "lead": "Joe Humphreys Jr (cyber_kinetic_wook)",
+   "handle": "cyber_kinetic_wook",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "BLACKLISTED (Coco, 10/11). Never DM, comment, tag, or design for."
+  },
+  {
+   "lead": "KNOTZ (knotz_dubz)",
+   "handle": "knotz_dubz",
+   "city": "Ohio",
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "BLACKLISTED (Coco, 10/11). Never DM, comment, tag, or design for."
+  },
+  {
+   "lead": "komodin.wav",
+   "handle": "komodin.wav",
+   "city": "Las Vegas NV \u2014 plays Audio Bar, Area15, Gold Spike; also San Jose",
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Tearout riddim DJ (KOMODIN), 1,174 followers, 50 posts. Bookings by DM. Bio link was a dead posh.vip page for the past 10/30 Riddim Mansion show. | 11/15: BLACKLISTED per Coco \u2014 Bass Surge associate, and the standing rule now extends to Bass Surge's associates. Evidence: his bio tags @bass_surgelv, the Riddim Mansion\u2026"
+  },
+  {
+   "lead": "LEXO (lexodubz)",
+   "handle": "lexodubz",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": "$1 Link Check",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "BLACKLISTED (Coco, 10/11): Rave House roster. Never DM, comment, tag, or design for. | Rented Linktree (linktr.ee/Lexodubz); 'Bookings \u2022 DM'. 5,872 followers, riddim/dubstep producer-DJ. Source: Coco list, 10 Oct"
+  },
+  {
+   "lead": "mikecahunt",
+   "handle": "mikecahunt",
+   "city": null,
+   "type": "Creator",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Bio contains hateful content targeting people by sexual orientation. 6 posts, 6 followers. Not a lead. Blacklisted permanently."
+  },
+  {
+   "lead": "OG Honey D",
+   "handle": null,
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "BLACKLISTED (Coco, 10/11): Rave House roster. Handle not confirmed yet; add it when seen."
+  },
+  {
+   "lead": "Rave House Entertainment (ravehouse_ent)",
+   "handle": "ravehouse_ent",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "BLACKLISTED (Coco, 10/11): the whole Rave House roster is do-not-contact. Check any new DJ's bio and booking contact for @ravehouse_ent / @ravehouse_talent before warming."
+  },
+  {
+   "lead": "Rave House Talent (ravehouse_talent)",
+   "handle": "ravehouse_talent",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "BLACKLISTED (Coco, 10/11): Rave House booking agency. Anyone it represents is do-not-contact."
+  },
+  {
+   "lead": "ROODBOY (roodboy.dubz)",
+   "handle": "roodboy.dubz",
+   "city": "Las Vegas (702)",
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "BLACKLISTED (Coco, 10/11): Rave House roster (talent buyer @ravehouse_ent, agent @ravehouse_talent, 1/2 of @dubstep_degenerates). Never DM, comment, tag, or design for. Source: Coco list, 10 Oct"
+  },
+  {
+   "lead": "SGAS (its_sgas)",
+   "handle": "its_sgas",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Tearout/dubstep/riddim producer. 242 followers, 12 posts. Linktree on a random autogenerated slug (linktr.ee/xkpyhsz8qw). | *** 11/16: BLACKLISTED \u2014 BASS SURGE, and this is the clearest case yet. Applying Coco's stated rule (off limits = anyone who represents or claims Bass Surge) without asking again, since the\u2026"
+  },
+  {
+   "lead": "Skittles (skittlez.music?)",
+   "handle": null,
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "BLACKLISTED (Coco, 10/11): Rave House roster. Handle not confirmed; @skittlez.music shows up in Karly's photo credits, so it's probably this one."
+  },
+  {
+   "lead": "SoS (sosbpm)",
+   "handle": "sosbpm",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Blacklisted",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "BLACKLISTED (Coco, 10/11). Never DM, comment, tag, or design for."
+  },
+  {
+   "lead": "amber glenn (amberglenn18)",
+   "handle": "amberglenn18",
+   "city": "Florida (was Colorado)",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Blocked (revisit)",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Artist, 4,118 followers, 137 posts. Sells via depop.com/amberglenn17 \u2014 a rented marketplace that takes a cut, so an owned shop page is the fit. Bio: \"don't care, riddim.\" | Browsed 11/15. *** STATUS CORRECTED: row said Followed, but her profile button reads \"Follow\" \u2014 Coco does NOT follow her, and she is absent from\u2026"
+  },
+  {
+   "lead": "AN0MLY (_theanomly)",
+   "handle": "_theanomly",
+   "city": "Las Vegas",
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "DMed",
+   "offer": "$50 link page",
+   "followup": "2026-10-23",
+   "dm_attempts": 4,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "5.3K followers on only 15 posts; renting Linktree (linktr.ee/AN0MLY). Bookings via ecuepresents email. Easy swap to an owned DJ page. Warm via mahalowubz. | Coco gave one more chance 11/30, 3:31 AM: \"Last chance today before I disappear for a while.\" Not unfollowed."
+  },
+  {
+   "lead": "ATM (atm_dubzz)",
+   "handle": "atm_dubzz",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "DMed",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": null,
+   "dm_attempts": 2,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Also known as \"AIN'T THAT MILLER?\" \u2014 same lead, so no separate row is needed. Bio 10/25: Artist, Riddim DJ. Bookings: ravehousetalent@gmail.com. Linktree: linktr.ee/ATM_dubzz. Rented Linktree. Bio lists Barely Alive 10/24 at @ravehouse_ent (that date has passed). CONFLICT TO RESOLVE: an earlier standing note says do\u2026"
+  },
+  {
+   "lead": "Carrie Shipley (ces.ship)",
+   "handle": "ces.ship",
+   "city": "Denver, CO (Thick as Thieves)",
+   "type": "Tattoo artist",
+   "priority": "P1 hot",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 3,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "850 followers, books by DM or email only; no link in bio. Classic $25 booking page fit."
+  },
+  {
+   "lead": "Digital Circus LV",
+   "handle": "digitalcircuslv",
+   "city": "Las Vegas",
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "DMed",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": "2026-10-23",
+   "dm_attempts": 3,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Event series, 1,542 followers. 'TICKETS HERE' goes to a rented Linktree. Warm: katkalaniiie + mahalowubz."
+  },
+  {
+   "lead": "DJ Boogi",
+   "handle": "djboogi",
+   "city": "Charleston, SC",
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "DMed",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": null,
+   "dm_attempts": 2,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Bio: tags only; Threads is only link. No mixes or booking page. Sent 5:16 PM: first DM plus follow-up with Mahalo Wubz link page (mahalowubz.github.io). Hold: Uptown and Share House not pitched. | Browser check 10/25: no reply visible; last message from Coco, 5 days ago. Follow-up not set."
+  },
+  {
+   "lead": "INT\u00d8XICATED (intoxicated.mp3)",
+   "handle": "intoxicated.mp3",
+   "city": "LA",
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "DMed",
+   "offer": "$1 Link Check",
+   "followup": null,
+   "dm_attempts": 2,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Sent 5:21 PM: Unconditional Order tag and two Linktrees intro, plus $1 Link Check offer with Venmo handle. Rented Linktrees. DM for bookings. | Browser check 10/25: no reply visible; last message from Coco, 5 days ago. Follow-up not set."
+  },
+  {
+   "lead": "SABIVN.DUBZ (itzsabian)",
+   "handle": "itzsabian",
+   "city": "Las Vegas, NV",
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "DMed",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": null,
+   "dm_attempts": 3,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Third-party circo.me link (not opened; check it before DM); bookings via Gmail. 1,598 followers, new riddim DJ. Recent: opening act at Pop Off King (Kaizen Frequency x WCKD Ent), live mix reels. Source: Coco list, 10 Oct"
+  },
+  {
+   "lead": "Sound Playground",
+   "handle": "sound_playground",
+   "city": "LV scene",
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "DMed",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": null,
+   "dm_attempts": 2,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Sent 5:25 PM: mentorship and events intro, plus Mahalo Wubz link page with the 'paid $35 for code and instructions' claim (not verified; confirm before further sends). Recurring flyer need. | Browser check 10/25: no reply visible; last message from Coco, 4 days ago. Follow-up not set."
+  },
+  {
+   "lead": "Andy De Rojas (djrojas36)",
+   "handle": "djrojas36",
+   "city": "Savannah, GA",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Andy De Rojas \u2014 \"Voted Best DJ of Savannah 2024 & 2025\", residencies @barrelhousesouth + @socialclubcongress, 3,276 followers. Bio link goes to Facebook; no booking page. | 11/16: following confirmed. Launching his own event series, RANGE OF MOTION. Also does charity raves with @championmuhsin."
+  },
+  {
+   "lead": "Anna Bradley (anna_bradley_music)",
+   "handle": "anna_bradley_music",
+   "city": null,
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Singer-songwriter, Charleston. 878 followers. Business inquiries by DM or a Gmail in bio; no link at all. | 11/16: following confirmed. Played a Sofar Sounds Charleston set and was their Artist Spotlight \u2014 self-taught, alternative pop / indie rock / soulful R&B. Sofar credit is real proof with nowhere to put it."
+  },
+  {
+   "lead": "ARISTONIK (aristonik_music)",
+   "handle": "aristonik_music",
+   "city": "Las Vegas",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 2,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "LV DJ/producer, 1,134 followers. 'Booked through DM or email'; rented Linktree. New track out."
+  },
+  {
+   "lead": "CoCo (not_everyones_cupof_coco)",
+   "handle": "not_everyones_cupof_coco",
+   "city": "Las Vegas NV \u2014 Red Rock Harley-Davidson events",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Entrepreneur; runs @bikers_for_bikes (charity) + @not_everyones_cup_of_teapod (podcast). 1,290 followers, no link in bio. | 11/16: following confirmed. *** RESOLVED THE OPEN QUESTION: this is NOT one of Coco's accounts \u2014 she is a different CoCo, a Las Vegas bartender who runs a charity and a podcast. *** THREE THINGS,\u2026"
+  },
+  {
+   "lead": "Cooobski",
+   "handle": "cooobski",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Riddim DJ/producer, member of the 888 (@theunconditionalorder) collective, 1,185 followers, 13 posts. Bio says 'DM TO BOOK' with only a rented Linktree behind it; has a 'SHOWS' highlight confirming upcoming dates exist with nowhere permanent to list them. Followed by tkanadubz (our active deal) and intoxicated.mp3\u2026"
+  },
+  {
+   "lead": "Cris Rocks (crisrocks.music)",
+   "handle": "crisrocks.music",
+   "city": "San Francisco / Bay Area CA",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "House artist, 3,559 followers, label @shakesum.records. Rented Linktree. | 11/16: following confirmed. SF/Bay Area based. Made the TOP 10 of the @deadmau5 x @skiomusic remix contest \u2014 real credential. Does hip-hop crossover remixes (Too hort \"Blow The Whistle\", AAP Ferg \"Work\") and gives free downloads to Bay Area DJs."
+  },
+  {
+   "lead": "Daniel Drums (danieldrumsxl)",
+   "handle": "danieldrumsxl",
+   "city": null,
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Producer; bio lists credits (Ice Cube, Tony Yayo, Jay Rock, Red Cafe...). 464 followers. Rented Linktree, no credits page. | 11/16: following confirmed. Most of his grid has no captions at all, so the credits exist only as bio text \u2014 a credits page is the whole offer. Recent work with @prohoezak."
+  },
+  {
+   "lead": "Dat Boi Stew (itsdatboistew)",
+   "handle": "itsdatboistew",
+   "city": "Las Vegas NV \u2014 plays AudioBar, Rouge Room",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$1 Link Check",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Multi-genre DJ. Bookings via Gmail; top link is a single posh.vip event (goes stale after the night) + 3. Warm: mahalowubz. | Followed 11/14. | Browsed 11/15: 658 followers, 53 posts, 1,143 following. High energy tech house / bass house / techno. Bookings to itsdatboistew@gmail.com, SoundCloud link plus 2 more.\u2026"
+  },
+  {
+   "lead": "Daybreak Music Festival",
+   "handle": "daybreakfestivalcharleston",
+   "city": "Charleston SC \u2014 Firefly Distillery",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": 2,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Charleston music festival, 7,754 followers \u2014 LARGEST AUDIENCE OF ANY LEAD IN THE DATABASE. 30 posts, 16,469 following. | Followed 11/14. | Browsed 11/15. CLEAN, CURRENT GAP: the bio still reads \"Day of Show: 8/28/26 TICKETS \u2193\u2193\u2193 www.partypass.vip/events/44\" \u2014 that show was two and a half months ago, so 7,754 followers\u2026"
+  },
+  {
+   "lead": "DJ D0min0 (d0min0music)",
+   "handle": "d0min0music",
+   "city": "Charleston, SC",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$1 Link Check",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "DJ D0min0 (Tim Shipp), Charleston. 1,960 followers, 418 posts. Gigs only in highlights; rented Linktree. | 11/16: following confirmed. Bass Surge: clean. Runs a recurring \"Mashup Mondays\" series. Plays @stationunderground / @cannondistillery; a @stationstudioschs show had a state senator speaking before a \"Blue Wave\u2026"
+  },
+  {
+   "lead": "DJ Kaycee (therealdjkaycee__)",
+   "handle": "therealdjkaycee__",
+   "city": "South Carolina",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Resident @thegardenloungesc, weddings/birthdays/events. Bio: 'HACKED at 8K' (lost his old account). Bookings via rented Linktree. Owned page = insurance. | Followed 11/14. | Browsed 11/15: now 3,453 followers against the 8K he lost, so the hack cost him well over half his audience \u2014 that is the insurance pitch,\u2026"
+  },
+  {
+   "lead": "dj.strawbry",
+   "handle": "dj.strawbry",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "DJ (STRAWBRY), she/her. 9,761 followers, 274 posts. | Browsed 11/15. Follow state CONFIRMED (Following). *** CORRECTION TO THE OLD NOTE: it said she \"lists an email and a link page.\" There is NO link page. Her bio contains only dj.strawbry@gmail.com. *** That is the whole pitch, because her career is well past that:\u2026"
+  },
+  {
+   "lead": "DJ_Mingoooo (dj_mingoooo)",
+   "handle": "dj_mingoooo",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$1 Link Check",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Vegas-scene tech house/house/bass house DJ, 1,084 followers, 64 posts. Bio link is a raw SoundCloud track link + 1 more \u2014 no real hub. Found via 2-3\u00b0 network expansion: followed by blu3noizeproduction (our paying client) and itzsabian (our existing lead, SABIVN.DUBZ) + 11 more. Tagged P2 per Coco's 11/25 one-day\u2026"
+  },
+  {
+   "lead": "dubecho_",
+   "handle": "dubecho_",
+   "city": "Las Vegas NV \u2014 plays The Portal; Arizona dates via @hexfestaz",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Michael Allen. Las Vegas dubstep/riddim DJ \u2014 AND event tech for @ravehouse_ent AND pyrotechnician with @pyrotekfx. 1,300 followers, 48 posts. | Browsed 11/16. Follow state CONFIRMED (Following). BASS SURGE CHECK: CLEAN \u2014 his circle is @ravehouse_ent, @obsidiandubs, @nyxzara.dubz, @chassimusic, @hexxa, @beegurtt,\u2026"
+  },
+  {
+   "lead": "EMEGH (dj_e_megh)",
+   "handle": "dj_e_megh",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "DJ, 2,356 followers. Bookings to a Gmail in bio; link is a SoundCloud mix (+1). No booking page. | 11/16: following confirmed. Her bio points at a single SoundCloud mix and her captions say \"LINK IN BIO\" for each new mix \u2014 so every new release overwrites the last one. Note for tone: she posts faith content (\"I will\u2026"
+  },
+  {
+   "lead": "Erika (Customs by That Girl)",
+   "handle": "@customsbythatgirlerikaa",
+   "city": "Peoria, AZ",
+   "type": "Small shop",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "No link on either account; orders by DM only; old account doesn't point to new. FOLLOW FIRST (she requires it). | Followed 11/14 \u2014 follow requirement now satisfied, so she can be warmed next. | Browsed 11/15: 8,485 followers (not small), 190 posts, Peoria AZ, ships worldwide, 2-3 week turnaround. Bio confirms 'DM to\u2026"
+  },
+  {
+   "lead": "foolcoolboi",
+   "handle": "foolcoolboi",
+   "city": "Las Vegas",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": "2026-10-15",
+   "dm_attempts": 2,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "No link page: bio leads with an Apple Music single ('Halftime' feat. Avion) + 3 more native links. 2,858 followers; music and video creator posting rave and shred reels (Apocalypse Fest, EDC). Source: Coco list, 10 Oct"
+  },
+  {
+   "lead": "Holy City Homegrown Fest (Tyler Boone)",
+   "handle": "homegrownholycityfest",
+   "city": "Charleston SC \u2014 Charleston Pour House",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Festival at Charleston Pour House, 4,948 followers, 163 posts, 14,058 following. | Followed 11/14. | Browsed 11/15. STRONGEST PAGE CASE, WEAKEST WARM PATH. The case: 4th annual, 250+ attendance per their own recap, FOUR local bands (@acidhawkband, @hickory_music, @m.nalducci.music, @tylerbooner), and THREE named\u2026"
+  },
+  {
+   "lead": "Hooked on Colfax (hookedoncolfax)",
+   "handle": "hookedoncolfax",
+   "city": "Denver CO \u2014 3213 E Colfax Ave, 80206 (LOCAL to Coco)",
+   "type": "Venue",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Coffee shop, booze and bakery on East Colfax. 8,221 followers, 2,116 posts. Open 7a-8p daily. DENVER LOCAL \u2014 second local lead after Hope Hair Braiding. | Browsed 11/15 and audited hookedoncolfax.com. THE GAP IS SPECIFIC AND VERIFIED: the site has only four pages (Home, Gallery, Story, Visit) and NO events page or\u2026"
+  },
+  {
+   "lead": "Hope Hair Braiding",
+   "handle": "hopesalon8",
+   "city": "Thornton, CO \u2014 2200 E 104th Ave Suite 101 (DENVER METRO, local to Coco)",
+   "type": "Beauty",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$1 Link Check",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Braiding and styling salon, 631 followers, 28 posts. HAS a real website (hopehairbraiding.org) \u2014 so this is NOT a no-link lead. | Browsed 11/15, and I audited the actual site. BEST $1 LINK CHECK CANDIDATE IN THE DATABASE \u2014 the site is live but visibly unmaintained, and every fix is specific and verifiable: (1) page\u2026"
+  },
+  {
+   "lead": "HUSH (hushdub140)",
+   "handle": "hushdub140",
+   "city": "FLORIDA (Orlando area) \u2014 NOT Vegas; plays @thebasementorlando, @theofficialmasquerade, @brokenstringstaproom",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "140 / deep dub / UK bass artist. 1,446 followers, 31 posts. Bookings via hushdub140@gmail.com. Crews: @renegademastaz, @bonecrew.records, @opc_collective, @shaka.culture. | Browsed 11/16. Follow state CONFIRMED (Following). BASS SURGE: CLEAN. *** LOCATION CORRECTION: bio reads FL \u2014 he is FLORIDA based (Orlando scene:\u2026"
+  },
+  {
+   "lead": "INSAN3 (insan3_la)",
+   "handle": "insan3_la",
+   "city": "Las Vegas NV",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$1 Link Check",
+   "followup": "2026-11-17",
+   "dm_attempts": 3,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Riddim producer (INSAN3), 2,789 followers, 84 posts, 1,228 following. Rented Linktree (linktr.ee/insan3promo) + a Services highlight. | 11/15 BASS SURGE CHECK - CLEARED, open-decks stage only. | 11/18 WARD 3 IS BUILT AND LIVE at https://ward3-v4.pages.dev/ (INSAN3 - listen, sightings, and recordings). Built from the\u2026"
+  },
+  {
+   "lead": "Itchy-O (itchy_o)",
+   "handle": "itchy_o",
+   "city": "Denver CO (LOCAL) \u2014 plays Cervantes, Summit, Mission Ballroom",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Large-scale electro-acoustic performance ensemble, DENVER (local). 13K followers, 1,673 posts. Rented Linktree + 1. | Browsed 11/15. Follow state CONFIRMED (Following). MOST ESTABLISHED LEAD IN THE DATABASE, and that cuts both ways. What they have: Saturnalia 2027 on sale now (Jan 2, Cervantes, $45 advance, 16+,\u2026"
+  },
+  {
+   "lead": "John Fountain (fountainspencomics)",
+   "handle": "fountainspencomics",
+   "city": null,
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$99 upgrade",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Veteran animation director turned cartoonist. 17.6K followers, 965 posts, 2,880 following. | Browsed 11/16. Follow state CONFIRMED (Following). Followed by c.c.rizz (Coco's own account). *** HE HAS ALREADY BUILT A MANUAL VERSION OF WHAT WE SELL, which is the whole pitch: his bio link is a RAW YouTube URL with tracking\u2026"
+  },
+  {
+   "lead": "John Rallis (beegurtt)",
+   "handle": "beegurtt",
+   "city": "Huntington Beach, CA",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$99 upgrade",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Riddim producer (Heavy Riddim), Huntington Beach CA, 7,987 followers, 116 posts. Bookings via management (marlo@fullgrindtexas.com). Bio link is epkgenius.io plus 4 more \u2014 already invested in an EPK tool, so this is an upgrade/consolidation pitch (same framing as Grid Theory's row), not a from-scratch pitch. Member of\u2026"
+  },
+  {
+   "lead": "Kurious Karma",
+   "handle": "kuriouskarma_",
+   "city": "Las Vegas NV \u2014 plays @lasvegasgriffin, @oddfellowsvegas",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "DJ and singer, she/her, Las Vegas. Co-creator of @midnightclub.lv and runs @kuriousslime. 2,795 followers, 941 posts. Bio link kuriouskarma13.carrd.co + 2. Seventeen highlights. | Browsed 11/16. Follow state CONFIRMED (Following). BASS SURGE: CLEAN \u2014 her venues are @lasvegasgriffin and @oddfellowsvegas, crews\u2026"
+  },
+  {
+   "lead": "laskull.dubz",
+   "handle": "laskull.dubz",
+   "city": "Las Vegas NV",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$1 Link Check",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "GRAY / LASKULL \u2014 dubstep and tearout DJ/producer, she/her, Las Vegas. 511 followers, 76 posts. Bookings laskull.dubz@gmail.com. linktr.ee/laskull.dubz \u2014 at least branded with her own name, unlike SGAS's random slug. | Browsed 11/16. Follow state CONFIRMED (Following). BASS SURGE: CLEAN \u2014 her tags are @itspacificrem,\u2026"
+  },
+  {
+   "lead": "Martii Simmons (djlux_vibez)",
+   "handle": "djlux_vibez",
+   "city": "Charleston / Lowcountry SC \u2014 Stone Throw Tavern, Millers at Carnes; on @mix959live",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Martii Simmons \u2014 open-format SC DJ, 1,775 followers. 3 links led by a rented Linktree. | 11/16: following confirmed. MULTIPLE RECURRING WEEKLY GIGS, announced only in captions: Music Bingo at Stone Throw Tavern 6-8PM, club nights at Millers at Carnes, plus radio work with @mix959live and charity events for @musckids.\u2026"
+  },
+  {
+   "lead": "NICHOLE-LEE (itsnicholelee)",
+   "handle": "itsnicholelee",
+   "city": "Alaska (touring)",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Alaskan rapper, 44.9K followers, 321 posts. Bio link is a raw tracked youtu.be URL (fbclid tracking params attached) pointing at one video, not a hub \u2014 same gap pattern as John Fountain's row. Has Threads but no real link page. Real upcoming show: 11/29 at SOB's, NYC. Found via 2-3\u00b0 network expansion from wckd_ent\u2026"
+  },
+  {
+   "lead": "Panda (panda.officialmusic)",
+   "handle": "panda.officialmusic",
+   "city": "Las Vegas",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$1 Link Check",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Verified, already has pandaofficialmusic.com + 4 links. Page need is low; event promo (RE.BELLION SAGA, @sound_playground) is the angle. Warm via mahalowubz."
+  },
+  {
+   "lead": "Section! (section.sound)",
+   "handle": "section.sound",
+   "city": "Charleston SC",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Artist, 2,204 followers; reps Dub Den, DUPLOC, INNSIKT, The Log Cabin, Spicy Bois, ILLICIT. | Followed 11/14, liking posts now. | Browsed 11/15 \u2014 BEST HOOK ON THE BOARD RIGHT NOW: his 11/19 Trio Charleston post says \"Ticket link in bio\", but the bio link actually goes to Bandcamp, not tickets. He is telling people to\u2026"
+  },
+  {
+   "lead": "The rave(n)!cave (raige.paven)",
+   "handle": "raige.paven",
+   "city": "Las Vegas",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "No link in bio at all (Threads only). | 11/16 RESEARCHED: following confirmed. STILL NO VISIBLE BUSINESS, which answers the old open question in the negative for now: her grid is personal photo sets, a Hamlet quote, and @rufusdusol appreciation \u2014 no products, services, prices, or bookings anywhere. So there is nothing\u2026"
+  },
+  {
+   "lead": "The Velvet Shaker (April Cornelius)",
+   "handle": "the_velvet_shaker",
+   "city": "Charleston SC / Lowcountry",
+   "type": "Small shop",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Luxury mobile bartending service, 155 followers. Booking via rented Linktree (+1). Needs packages + quote request form. | Followed 11/14, liking posts now. | Browsed 11/15: April Cornelius, 72 posts, 660 following. Female-owned, serves the Lowcountry, targets Charleston weddings and luxury events. Linktree plus 1\u2026"
+  },
+  {
+   "lead": "wormdubs_",
+   "handle": "wormdubs_",
+   "city": "Las Vegas NV \u2014 plays The Wall at Area15, The Griffin (@midnightclub.lv)",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Las Vegas riddim DJ. 610 followers, 33 posts. Bookings DM-only. Bio link is on.soundcloud.com/JsNdysf1QEC9lLNUhR + 1 \u2014 an opaque short code, unreadable and unsayable. One highlight (\"Mixing and such\"). | Browsed 11/16. Follow state CONFIRMED (Following). BASS SURGE: CLEAN \u2014 no mention in his own captions. He did play\u2026"
+  },
+  {
+   "lead": "Yudora (snsdippowder) nails",
+   "handle": "snsdippowder",
+   "city": "Las Vegas NV",
+   "type": "Beauty",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Nail artist, 8 years, 562 followers. No link in bio, no booking path. | Followed 11/14, liking posts now. | Browsed 11/15: 565 followers, 173 posts, 1,443 following. CORRECTION \u2014 the old note said \"Cold (no mutuals)\". Not true anymore: she is followed by karly.pov, who is one of our own Followed leads, and by lil_kg,\u2026"
+  },
+  {
+   "lead": "ZaFace (_zaface)",
+   "handle": "_zaface",
+   "city": "Plays Rave Haven LA (@the_compound_la), San Diego",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "DMed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "DJ/Producer, @ravehaven.co resident, part of 888 @theunconditionalorder. 1,735 followers, 127 posts. Rented Linktree + 2. | Browsed 11/16. Follow state CONFIRMED (Following). *** BEST TIMING OF ANY LEAD RIGHT NOW: he just commissioned and launched a NEW LOGO from @hamandcheesestudios, and wrote about \"the evolution of\u2026"
+  },
+  {
+   "lead": "(unnamed Notion row \u2014 Hold/A-tier, Followed, no handle or city on file)",
+   "handle": null,
+   "city": null,
+   "type": null,
+   "priority": "Hold (A-tier)",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": null
+  },
+  {
+   "lead": "DEMON (its__demon__time)",
+   "handle": "its__demon__time",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Hold (A-tier)",
+   "status": "Followed",
+   "offer": "$1 Link Check",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "DJ, flow/fire performer, nomad. 588 followers, 1,274 following. No link in bio. | Browsed 11/16. Follow state CONFIRMED (Following). *** CANNOT BE WARMED \u2014 THE ACCOUNT HAS ZERO POSTS. Instagram shows \"No posts yet\" outright. The warm step (like 2 of their own posts, leave 1 comment) is literally impossible: there is\u2026"
+  },
+  {
+   "lead": "etherix.music",
+   "handle": "etherix.music",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Hold (A-tier)",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Producer and live DJ, 8,313 followers. Bio links are release pages (ffm.to); no booking path. | *** 11/16: SET TO HOLD \u2014 THE ACCOUNT IS DORMANT AND CANNOT BE WARMED. His most recent posts of his own date from roughly 2022 (@blacklistlv launch party, stankface reel). The only recent activity is @panda.officialmusic\u2026"
+  },
+  {
+   "lead": "hotemogf",
+   "handle": "hotemogf",
+   "city": null,
+   "type": null,
+   "priority": "Hold (A-tier)",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Chia Amisola \u2014 18.2K followers, 213 posts. | *** 11/16 RESEARCHED \u2014 NOT A CLIENT, SHE IS A PEER. She is a web artist and developer who HAND-CODES websites as her artistic practice: posts about weaving her own work into a new site, her hand-coded MS Paint website from age nine, performing \"internet ambient\" at Gray\u2026"
+  },
+  {
+   "lead": "kito",
+   "handle": "kito",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Hold (A-tier)",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Producer and DJ, Los Angeles. 45K followers, 423 posts. | *** 11/16: SET TO HOLD \u2014 OUT OF OUR LEAGUE, NOT A PROSPECT. She EXECUTIVE PRODUCED Lily Allen's album \"West End Girl\" (her first exec producer credit, brought in by @blueymay). That is major-label work, she will have management, a label, and a publicist, and a\u2026"
+  },
+  {
+   "lead": "kollider.app",
+   "handle": "kollider.app",
+   "city": null,
+   "type": "Creator",
+   "priority": "Hold (A-tier)",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Software startup (Kollider) \u2014 a \"Reality Synth\" for visual artists, in beta with tutorial videos and a waitlist. 640 followers, 46 posts. | *** 11/16: HOLD \u2014 PEER, NOT CLIENT. They are a software company building a creative tool; they do not need anyone to build them a page. Relationship set to Partner or\u2026"
+  },
+  {
+   "lead": "ksawerykomputery",
+   "handle": "ksawerykomputery",
+   "city": "Europe \u2014 performing at @wintercircusghent, Ghent, Belgium",
+   "type": "Small shop",
+   "priority": "Hold (A-tier)",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Creative tech studio offering custom software and hardware. Verified, 103,958 followers. Website ksawerykomputery.com. | *** 11/16: SET TO HOLD \u2014 PEER, NOT CLIENT, and out of market. They build custom software and hardware for a living, so a link page is not a sale; they do live visuals for @holotrigger techno nights\u2026"
+  },
+  {
+   "lead": "lorrenchiodo",
+   "handle": "lorrenchiodo",
+   "city": null,
+   "type": "Creator",
+   "priority": "Hold (A-tier)",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Working musician (sax, flute, vocals) and music director/arranger. 46.5K followers. Linktree. | *** 11/16: SET TO HOLD \u2014 TOO BIG, NOT A PROSPECT. She is a touring and session player at the top tier: horn arrangements plus recorded flute and sax on @florenceandthemachine's Everybody Scream Tour live album, and she\u2026"
+  },
+  {
+   "lead": "Mars (marsjacobi)",
+   "handle": "marsjacobi",
+   "city": "Denver, CO",
+   "type": "Creator",
+   "priority": "Hold (A-tier)",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Digital creator, 11.8K followers. PR and collab email in bio. Links to TheGodCast Pod (+1). | *** 11/16 RESEARCHED \u2014 NO WARM-UP STAGED, AND I WOULD NOT WARM THIS ONE. Her recent grid is almost entirely personal testimony: five years sober from alcohol and two from weed, surviving clinical depression, PTSD and anxiety,\u2026"
+  },
+  {
+   "lead": "mietzeconte",
+   "handle": "mietzeconte",
+   "city": "VIENNA, AUSTRIA \u2014 tours Prague, Manchester, Paris",
+   "type": "Creator",
+   "priority": "Hold (A-tier)",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Creator with a management contact in bio and a personal site (mietzeconte.com + 3 links). 42.1K followers. | *** 11/16: SET TO HOLD \u2014 EUROPE, AND ALREADY RESOURCED. Vienna-based hyperpop artist; album \"(L)ove(I)s(F)or(E)veryone\" out, SOLD OUT release shows in Prague, Manchester, and Paris, and a feature in @glamcult.\u2026"
+  },
+  {
+   "lead": "nerdmatics",
+   "handle": "nerdmatics",
+   "city": null,
+   "type": "Small shop",
+   "priority": "Hold (A-tier)",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Music performance playback systems company, powered by @asapsoundglobal. Linktree. Los Angeles and Oahu. 9,667 followers. | *** 11/16: SET TO HOLD \u2014 THEIR CLIENT LIST IS A-LIST TOURING. They build playback and redundancy rigs for LINKIN PARK (four rack systems), @illenium at @spherevegas (128-channel redundant\u2026"
+  },
+  {
+   "lead": "Tykia Scott, Realtor (tykiatherealtor_)",
+   "handle": "tykiatherealtor_",
+   "city": "Charleston SC",
+   "type": "Small shop",
+   "priority": "Hold (A-tier)",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "South Carolina Realtor, 1,878 followers, 1,381 following, Charleston SC. | Followed 11/14. | Browsed 11/15 \u2014 RECOMMEND HOLD, NO WARM PATH RIGHT NOW. She has ONE post total, and it is personal: \"A few carats closer to forever\" (an engagement announcement). There is no link in bio and no business content at all. Warming\u2026"
+  },
+  {
+   "lead": "Nightmare Creations (zero_gravityx)",
+   "handle": "zero_gravityx",
+   "city": null,
+   "type": "Creator",
+   "priority": "P1 hot",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Photographer and videographer running a named business (Nightmare Creations), explicitly open for tours and booking, with a shop highlight. Already uses Linktree plus 4 more links, so there is real link sprawl to consolidate. 1,199 followers, 1,729 posts. FLAG, double overlap: followed by mahalowubz AND\u2026"
+  },
+  {
+   "lead": "333ashes",
+   "handle": "333ashes",
+   "city": "Denver / Front Range CO \u2014 plays Larimer Lounge, All Sales Vinyl (Fort Collins), D3 Arts Westwood",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Artist (AHE), self-described \"Funeralwave\". 1,178 followers, 67 posts, 1,964 following. | Browsed 11/16. Follow state CONFIRMED (Following). TWO CONCRETE, NAMEABLE PROBLEMS: (1) his only bio link is a RAW SPOTIFY TRACK URL with the copy-link tracking parameters still attached\u2026"
+  },
+  {
+   "lead": "3enzodaenzo",
+   "handle": "3enzodaenzo",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "DJ/producer, hybrid dubstep and trap. 605 followers, 147 posts. FLAG: followed by tkanadubz and itzsabian, both already DMed \u2014 check those threads before any DM. | 11/16: following confirmed. He literally asked followers \"What's the next reel I should make? I'm fresh out of content\" \u2014 the warm-up answers that\u2026"
+  },
+  {
+   "lead": "420Breezy (420breezy)",
+   "handle": "420breezy",
+   "city": "Denver CO (LOCAL to Coco) \u2014 also Colorado Springs",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Denver rapper and IRL streamer, he/him, 23. Part of @beam.team.productions (BTP). 1,278 followers, 51 posts. | Browsed 11/16. Follow state CONFIRMED (Following). DENVER LOCAL. THREE THINGS: (1) HIS EP HAS NO DATE AND NO PRE-SAVE \u2014 his own post reads \"COSMIC OUTLAW \u2014 my new EP. Coming soon. ??/??/????\". That is a\u2026"
+  },
+  {
+   "lead": "@coclubs (Blood Moon pop-up post)",
+   "handle": "coclubs",
+   "city": "Denver CO \u2014 1045 N. Lincoln St, 80203 (LOCAL). Venues: Bar Standard, Milk, Church, Vinyl, 1134 Broadway, Studio 1134, Jonas Bros Building",
+   "type": "Venue",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$1 Link Check",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Denver nightlife group, \"The Home of Denver Culture\". 13.1K followers, 980 posts. Owns coclubs.com. Highlights: BAR STANDARD, MILK BAR, CALENDAR, JOIN US. | *** 11/16: AUDITED coclubs.com AND THIS IS NOW THE STRONGEST $1 LINK CHECK CASE IN THE DATABASE, ahead of Hope Hair Braiding \u2014 because the defects are numerous,\u2026"
+  },
+  {
+   "lead": "_polymatters",
+   "handle": "_polymatters",
+   "city": null,
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "New record label representing livecode and forward-projecting dance music. 13.8K followers, 44 posts, only 34 following. | Browsed 11/16. Follow state CONFIRMED (Following). Followed by dj_dave____ (ours). *** SAME CONTRADICTION AS SECTION!, AND IT IS THEIR OWN WORDS: their posts tell people \"tix in bio\" and \"PRE-SAVE\u2026"
+  },
+  {
+   "lead": "acid_jewels",
+   "handle": "acid_jewels",
+   "city": "Fresno CA / Central Valley (#559) \u2014 OUTSIDE Coco's markets, remote only",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "House/techno DJ and FOUNDER of @acid_rain_raving. Also tied to @toomanyfaces.ca and @lmcpresents. 2,076 followers, 43 posts. Bio link is an opaque on.soundcloud.com short link + 1. Seven highlights (Forest raves, Acid rain VOL.2, TRENCHES, RESURECT, LmcBlack/afters, Recap). | Browsed 11/16. Follow state CONFIRMED\u2026"
+  },
+  {
+   "lead": "Active Flex Massage LV",
+   "handle": "activeflexmassagelv",
+   "city": "Las Vegas",
+   "type": "Small shop",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "Custom quote",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Las Vegas mobile massage therapist, 57 followers, public. Has its own website. Runs giveaways. Service business."
+  },
+  {
+   "lead": "ajiteshgogoi",
+   "handle": "ajiteshgogoi",
+   "city": null,
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "YouTube creator and writer, 2,049 followers, 196 posts. Link in bio via linktw.in. | 11/16: following confirmed. *** CARE NOTE \u2014 READ BEFORE WARMING. His grid includes posts about living with monocular vision and disability, and a post criticising how suicide-prevention helpline messaging gets used after a public\u2026"
+  },
+  {
+   "lead": "Amanda Eppolito (Encore Arts)",
+   "handle": "amandaeppolito",
+   "city": null,
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Dance teacher + singer, 5,650 followers. Links Encore Arts LLC via rented Linktree (+1). Confirm Encore is hers. | 11/16: following confirmed. CAVEAT: her grid is entirely personal (seasons, naps, friends) with no business or teaching content visible, so there is nothing to warm on commercially and no proof Encore\u2026"
+  },
+  {
+   "lead": "anishkumaruk",
+   "handle": "anishkumaruk",
+   "city": "United Kingdom (London \u2014 Phonox residency)",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Artist (Anish Kumar), 17.5K followers, 17 posts. | 11/15: LANGUAGE RULE \u2014 PASSES. Everything is in English, UK-based, so he clears the non-English rule. | *** STATUS CORRECTED: row said Followed, but his profile button reads \"Follow\" \u2014 Coco does NOT follow him. Reset to To research. Second confirmed case after\u2026"
+  },
+  {
+   "lead": "Backseat Company (band)",
+   "handle": "backseatcompany_",
+   "city": "Charleston, SC",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$1 Link Check",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Country band, Charleston. 547 followers. Link is dusk.fm. | 11/16: following confirmed. STALE DATES NOW REPLACED \u2014 the old 10/25 and 10/30 shows are long past; they currently run recurring November slots at @allamericansportsbarmtp (6-9pm) and @onairlivechs (9pm-12am), and called October \"our busiest month yet\". They\u2026"
+  },
+  {
+   "lead": "blacksheeprave",
+   "handle": "blacksheeprave",
+   "city": "Las Vegas NV \u2014 desert events; Shuffle 4 Shoes at @plur_city",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 2x\"). | 11/16 RESEARCHED: following confirmed. *** NO COMMENT STAGED \u2014 THEIR OWN ACCOUNT IS DORMANT. Their most recent posts are Nomads desert-rave recaps from roughly 2023-2024 (they reference an 11th Nomads), so commenting would land on content a year or more old. ***\u2026"
+  },
+  {
+   "lead": "CFA (cfatheband)",
+   "handle": "cfatheband",
+   "city": "Rialto, CA",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "CFA \u2014 punk band, 4.6K followers, renting Linktree + 1. | 11/16: following confirmed. NO WARM-UP COMMENT STAGED, deliberately. Their only recent post of their own is a political statement about immigration and standing against persecution. Commenting there drags COCO Systems into a political thread, which the house\u2026"
+  },
+  {
+   "lead": "chrstphr.fll",
+   "handle": "chrstphr.fll",
+   "city": null,
+   "type": null,
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Creative agency owner (Christopher Fall), 3,133 followers, 3 posts. Bio links a creative agency site. | 11/16 RESEARCHED \u2014 THE OPEN QUESTION IS STILL OPEN, and now looks less promising. His grid shows NO agency work at all: every caption is fragmented single words or emoji (\"change. drip. rise. wise. relax.\", \"stand.\u2026"
+  },
+  {
+   "lead": "comadubstep",
+   "handle": "comadubstep",
+   "city": "Plays DENVER \u2014 Club River dubwub nights",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Aidyn \u2014 DJ and producer, 2,249 followers, 57 posts. Bio lists a bookings email and Linktree. | 11/16: following confirmed. Bass Surge: clean. *** DENVER CONNECTION, which the old note missed: he plays Club River in Denver repeatedly \u2014 announced \"the very last dubwub at club river\", then \"RIVER IM COMING TO PUT THE NEW\u2026"
+  },
+  {
+   "lead": "DIRTY EDM (actv.la)",
+   "handle": "actv.la",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Rave and club night promoter, LA, running recurring events (Thursdays, Ratchet Rave, Blade Rave) with ticketing through posh.vip. 1,799 followers, 103 posts. Runs a backup page, which signals past account loss. | 11/16: following confirmed. Unlike acid_jewels they DO publish addresses (990 N Hill St, DTLA Chinatown),\u2026"
+  },
+  {
+   "lead": "DJ BoomBostick (dj.boombostick)",
+   "handle": "dj.boombostick",
+   "city": "Las Vegas",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Open-format DJ, 130 followers, 'Book DJ BoomBostick' but link is SoundCloud. No booking page. Warm via mahalowubz."
+  },
+  {
+   "lead": "djblown",
+   "handle": "djblown",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Tyler Webb \u2014 artist/DJ, 4,353 followers. Co-owner/operator of @dropbox_artcar and @hsd_soundsystems. Rented Linktree; no booking path in bio. | 11/16: following confirmed. BIGGER THAN A DJ: he runs SOUND SYSTEMS as a business \u2014 set up sound for @steveaoki, @aokifoundation, and @inspiringchildren, and ran a touring rig\u2026"
+  },
+  {
+   "lead": "djreyfresh",
+   "handle": "djreyfresh",
+   "city": "Portland OR \u2014 @howsweet.pdx collective, plays @realm.pdx",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Remy \u2014 founder, Muay Thai, management, fighting DJ. 1,620 followers. Linktree with 2 links; no booking path. | 11/16: following confirmed. PORTLAND, not Denver or Vegas. Part of @howsweet.pdx, a DJ collective running a 2026 finale series at @realm.pdx. Plays Cambodian/Thai/Lao sets for TLC New Year. His second account\u2026"
+  },
+  {
+   "lead": "DTF Xpress (dtfxpress)",
+   "handle": "dtfxpress",
+   "city": "Colorado (DENVER \u2014 #dtfcolorado, partners with @denverfoos303)",
+   "type": "Small shop",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "Custom quote",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Print shop (DTF, embroidery, banners), 7.2K, own site. | 11/16: following confirmed. DENVER/COLORADO \u2014 local. Just launched UV DTF as a new service, and sells gang sheets up to 22\"x200\" with no minimums and no setup fees. *** TREAT AS A PARTNER AS MUCH AS A CLIENT: they are the obvious print supplier for any COCO\u2026"
+  },
+  {
+   "lead": "etherealm.dj",
+   "handle": "etherealm.dj",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 3x\"). | 11/16 RESEARCHED: following confirmed. Bass Surge: clean \u2014 plays @technokidslv nights. Actively rebranding and promoting herself (\"Welcome to the Etherealm, your new favorite frequency\"), doing her first photo shoots with @badkoalatown, and posting recaps.\u2026"
+  },
+  {
+   "lead": "gabbimiller1",
+   "handle": "gabbimiller1",
+   "city": null,
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Cycling instructor at @rhythm.cycle (a studio), 2,609 followers, 245 posts. Service-based fitness professional. Q: is she teaching independently or only through the studio?"
+  },
+  {
+   "lead": "Gaby (gabybustillo)",
+   "handle": "gabybustillo",
+   "city": "DENVER CO \u2014 she posted \"I moved to denver dumppp\" (LOCAL now)",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Production business (@gabymarieproductions), 1,131 followers. Own site gabymarieproductions.com, so check it for an existing booking path before pitching. | 11/16: following confirmed. NEW \u2014 SHE MOVED TO DENVER (\"I moved to denver dumppp\"), so this is a LOCAL lead now, not remote. Does creative direction and photo\u2026"
+  },
+  {
+   "lead": "Goosk (goosk.mp3)",
+   "handle": "goosk.mp3",
+   "city": "Las Vegas NV \u2014 plays We All Scream",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Vegas dubstep DJ/producer, he/him. 1,404 followers, 36 posts, 989 following. linktr.ee/Goosk + 2. | Browsed 11/16. Follow state CONFIRMED (Following). *** DO NOT COLD DM THIS ONE \u2014 ASK FOR AN INTRO INSTEAD. He has 42 MUTUALS, the highest in the entire database, and the two named are @blu3noizeproduction (a PAYING\u2026"
+  },
+  {
+   "lead": "Grid Theory",
+   "handle": "gridtheorymusic",
+   "city": "Las Vegas NV \u2014 also plays LA (@clbevl) and @lasvegasgriffin",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Producer, hybrid club sounds / DNB / UKG. Las Vegas. 1,526 followers, 69 posts. Bookings via gridtheorybooking@gmail.com. Bio says \"Links\u2193\" and delivers gridtheoryepk.carrd.co + 1. | Browsed 11/16. Follow state CONFIRMED (Following). BASS SURGE CHECK: CLEAN \u2014 his venues are @clbevl (LA), @lasvegasgriffin, and Excision\u2026"
+  },
+  {
+   "lead": "gwens.fantasyfactory",
+   "handle": "gwens.fantasyfactory",
+   "city": "Las Vegas NV",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 3x\"). | 11/16 RESEARCHED: following confirmed. Bass Surge: clean. Vegas DJ tied to TWO event brands \u2014 @hivesignal (Open Circuit on the @audiobarlv patio) and @houseofmisfits.lv (which runs non-music events too, e.g. a junk-journaling night with @studiolunademiel). So she\u2026"
+  },
+  {
+   "lead": "Hailey (Lash Baddxe)",
+   "handle": "@lashbaddxe",
+   "city": "Henderson, Las Vegas NV",
+   "type": "Beauty",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Bio link is a raw Square URL; policies only in a highlight. | Followed 11/14. | Browsed 11/15: Hailey Jade, licensed cosmetologist, Henderson/Las Vegas. 478 followers, 108 posts. Bio link is the full raw app.squareup.com/book/LFK996EMENAVM/... string, which confirms the ugly-link gap. POLICIES sits in a highlight with\u2026"
+  },
+  {
+   "lead": "Hintof (hintof_sound)",
+   "handle": "hintof_sound",
+   "city": "Plays Denver \u2014 debut at @theblackbox5280",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Bass and distortion producer, he/him. 1,717 followers, 25 posts. Booking via hintofsounds@gmail.com, 3 links in bio. | Browsed 11/16. Follow state CONFIRMED (Following). *** WORST BIO LINK IN THE DATABASE, and that makes it the easiest to SHOW rather than explain. Verbatim:\u2026"
+  },
+  {
+   "lead": "ihatehexx",
+   "handle": "ihatehexx",
+   "city": null,
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Musician/band (H\u0336E\u0336X\u0336), Colorado Springs, 1,128 followers, 113 posts. Linktree (Ihearthex). Mixtape release. No service offer visible. Q: any booking or merch contact?"
+  },
+  {
+   "lead": "intra.venus_dj",
+   "handle": "intra.venus_dj",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 2x\"). | 11/16 RESEARCHED: following confirmed. Bass Surge: clean. Tech house DJ with real support slots \u2014 opened for @darude and for @purple_disco_machine in Sacramento, where she started. Releases collabs (\"Ouija\" with @hauntix) and points at \"link in bio\" for each.\u2026"
+  },
+  {
+   "lead": "is.he.izzy.dj",
+   "handle": "is.he.izzy.dj",
+   "city": "Las Vegas NV \u2014 @unityeventslv, @discopussy",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 2x\"). | 11/16 RESEARCHED: following confirmed. Bass Surge: clean. Vegas techno DJ playing @unityeventslv and @discopussy. Shot by @madebygeelou (who also shoots dj_jamr) and @lifeinpixels.jg. Also appears via @2bkedprod."
+  },
+  {
+   "lead": "its.sweeettz",
+   "handle": "its.sweeettz",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Verified Las Vegas DJ and producer. 1,692 followers. SoundCloud link. FLAG: followed by mahalowubz and katkalaniiie \u2014 confirm with Mahalo before any DM. | 11/16: following confirmed. Bass Surge: clean. NEW \u2014 she is half of DOUBLE TROUBLE (@its_double_trouble_lv) with @its.tooti.fruti, who has her own row context; the\u2026"
+  },
+  {
+   "lead": "j.t.gamez",
+   "handle": "j.t.gamez",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Freeform DJ, LA and Las Vegas. 864 followers. FLAG: followed by blu3noizeproduction (client), _theanomly (DMed, no reply), and tekkvegas \u2014 check Blu3 and the AN0MLY thread before DMing. | 11/16: following confirmed. Bass Surge: clean \u2014 plays @audiobarlv and BLVD Rooftop on his own nights. HE RUNS A RECURRING SERIES,\u2026"
+  },
+  {
+   "lead": "JADOM (jadommusic)",
+   "handle": "jadommusic",
+   "city": "Colorado / Florida (bio reads \"co / fl\") \u2014 plays Denver regularly",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Bass artist (JADOM), 6,593 followers, 18 posts. Bio: \"co / fl\", \"music merch epk\", linktr.ee/JADOM. | Browsed 11/15. Follow state CONFIRMED (Following). SHARPEST ANGLE IS THE EPK: his electronic press kit \u2014 the document promoters and agents actually open to book him \u2014 lives on a rented linktr.ee alongside his merch\u2026"
+  },
+  {
+   "lead": "JAMR (dj_jamr)",
+   "handle": "dj_jamr",
+   "city": "Las Vegas NV \u2014 plays Nite Kids LV, Gold Spike, We All Scream",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "House DJ and producer, Las Vegas. 1,879 followers, 639 posts, 3,423 following. | Browsed 11/16. Follow state CONFIRMED (Following). BASS SURGE CHECK: CLEAN \u2014 no mention anywhere in his captions; his promoters are @nitekidslv, @weallscreamvegas, and Gold Spike. GAP CONFIRMED AND IT IS THE SHARP KIND: NO LINK IN HIS BIO\u2026"
+  },
+  {
+   "lead": "jeromyrome",
+   "handle": "jeromyrome",
+   "city": "Las Vegas NV",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 2x\"). | 11/16 RESEARCHED: following confirmed. Bass Surge: clean. Vegas artist with a real catalogue \u2014 album HEART SUMMER plus singles HEART (UKG) and SOUNDCHECK (speed house), all on streaming, and HE DESIGNS HIS OWN COVER ART. Works with @jtynsmyles and @_.bastiand on\u2026"
+  },
+  {
+   "lead": "Karly (karly.pov)",
+   "handle": "karly.pov",
+   "city": "Las Vegas NV",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Photographer, Las Vegas, 669 followers, 41 posts. NO LINK IN BIO AT ALL \u2014 a working photographer with no portfolio page, everything by DM. | Followed 11/14. | Browsed 11/15 \u2014 TREAT AS A REFERRAL NODE, NOT JUST A LEAD. She is the media hub of the Vegas bass scene and is credited by name across it: @tkanadubz (our\u2026"
+  },
+  {
+   "lead": "kazamimusic",
+   "handle": "kazamimusic",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 2x\"). | 11/16 RESEARCHED: following confirmed. Bass Surge: clean. Real credits \u2014 played EDC LV Hotel HQ for @hoteledc, remixed @azzecca on @realmrecords, and got a FEATURE IN DJ LIFE MAG (press with nowhere to live but a bio link). Also runs brand affiliate deals (RYZE\u2026"
+  },
+  {
+   "lead": "livecode.boston",
+   "handle": "livecode.boston",
+   "city": "Boston / Cambridge MA \u2014 meetups at Lamplighter CX, 110 N First St",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Community collective running live code, music, and art events in Boston. Presented by @bostontechpoetics. Uses linktr.ee/livecodeboston. 1,274 followers, 45 posts. | 11/16: following confirmed. TWO RECURRING FORMATS with no page: monthly livecode MEETUPS at Lamplighter CX in Cambridge, and named ALGO-RAVES (\"Human\u2026"
+  },
+  {
+   "lead": "LOVE SICK (lovesickofficialmusic)",
+   "handle": "lovesickofficialmusic",
+   "city": "Miami / NYC",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Rock duo, 1.2K; link only to Bandcamp. No shows/press hub."
+  },
+  {
+   "lead": "lukrrex",
+   "handle": "lukrrex",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 2x\"). | 11/16 RESEARCHED: following confirmed. Bass Surge: clean. Jacob Luker \u2014 producer releasing tracks (\"DANCING LIKE?\") with @utopiala_, @electricjungle.ent, @denotra_music, and did an LA takeover with @djstellar. ACTIVELY INVITES ENGAGEMENT \u2014 asked followers to vote\u2026"
+  },
+  {
+   "lead": "lumnia.music",
+   "handle": "lumnia.music",
+   "city": null,
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Musician/band (LUMNIA) with Linktree (linktr.ee/lumnia.music). 13.7K followers, 78 posts, 2,332 following. Good link-page fit for release and show links."
+  },
+  {
+   "lead": "lunarphantoms",
+   "handle": "lunarphantoms",
+   "city": null,
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Kate Eileen \u2014 digital creator, 3,357 followers, 2,239 posts. Uses Linktree. | 11/16: following confirmed. Costume, alt-fashion, and character content (\"Victorian Psycho\", \"I belong in fantasy\"), with brand-adjacent posts for @floraandfaunaspirit and @violentvira. No shop, no bookings, and no stated service, so the\u2026"
+  },
+  {
+   "lead": "Madison Olivia Brown",
+   "handle": "madisonoliviabrown",
+   "city": "New York City \u2014 moved roughly 800 miles; posts from Tompkins Square Park",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Founder @vienna_and_co, hosts @youngentrepreneursnetworking events, podcast @entrepreneursunfiltered. 2,505 followers. All behind a rented Milkshake link (msha.ke). | 11/16: following confirmed. SHE RECENTLY MOVED ~800 MILES and is posting a public business-and-life update, so her setup is in flux \u2014 good timing to\u2026"
+  },
+  {
+   "lead": "marblemageart",
+   "handle": "marblemageart",
+   "city": "Las Vegas, NV",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Las Vegas artist (Christa Cloud), 1,817 followers. Bio link is a rented Linktree. | 11/16: following confirmed. Live paints at events \u2014 arts district crawl as featured artist at @bartermalloflv, @the.panic.company clown event, @thecomposersroomlv. Also fronts @chronically.sick702 merch ($20 shirts)."
+  },
+  {
+   "lead": "mariabelfiore",
+   "handle": "mariabelfiore",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Electronic music artist. Tags club and fashion accounts in bio (@bonfimclub, @axo.love, @frip_milano). 3,550 followers, 451 posts. | 11/16: following confirmed. NO COMMENT STAGED \u2014 her own posts are almost entirely captionless reels, so there is nothing written to respond to and any comment would be about her\u2026"
+  },
+  {
+   "lead": "Mat\u00e9o (mateonights)",
+   "handle": "mateonights",
+   "city": "Las Vegas NV \u2014 @audiobarlv, @skateandsound.lv",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 2x\"). | 11/16 RESEARCHED: following confirmed. Bass Surge: clean \u2014 plays @nitekidslv and @audiobarlv. *** TWO WARM BRIDGES, BOTH STRONG: @kaizenfrequency celebrated its one-year anniversary by taking over Audio Bar WITH WCKD ENT and headlining him \u2014 Wckd is our PARTNER\u2026"
+  },
+  {
+   "lead": "maxmegalv",
+   "handle": "maxmegalv",
+   "city": "Las Vegas NV \u2014 @bauhaus.vegas, @rougeroomlv",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 2x; Las Vegas guessed from the handle\"). | 11/16 RESEARCHED \u2014 VEGAS CONFIRMED, not a guess. Techno and tech house, following confirmed. Bass Surge: clean. Real support slots: direct support AND closing duties for @space92__official at @bauhaus.vegas, plus @joyhauser_\u2026"
+  },
+  {
+   "lead": "medicinemamakia",
+   "handle": "medicinemamakia",
+   "city": "Denver metro \u2014 @witchwellnessshop, new Lakewood location (LOCAL)",
+   "type": "Small shop",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Ki\u00ef \u2014 runs @witchwellnessshop, a wellness shop. 14K followers, 3,888 posts. Uses Linktree. | 11/16: following confirmed. LOCAL \u2014 shop has a new LAKEWOOD location (Denver metro), runs monthly Mental Health Check-Ins at The Karma House, and vends at Denver markets (Manic Pixie Market at ReelWorks). Real recurring events\u2026"
+  },
+  {
+   "lead": "mijitax3",
+   "handle": "mijitax3",
+   "city": null,
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Musician/band with a current release and an ffm.bio release link. 14.7K followers. Bookings handled through a separate PR handle, so route bookings there. | 11/16: following confirmed. SHE IS TWO BUSINESSES: a musician releasing singles with self-produced music videos (REAL THING, BUG IN MY MILK \u2014 shot in 8 hours in\u2026"
+  },
+  {
+   "lead": "minaleebae",
+   "handle": "minaleebae",
+   "city": "New York City \u2014 East Village sets",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Musician with a current release (guess who?) and Linktree. Management contact listed in bio, so route outreach through management. 15.3K followers. | 11/16: following confirmed. NYC. SHE SELLS MERCH AT SHOWS \u2014 announced a secret East Village set with \"new music and cat t-shirts\", so there is product with no shop.\u2026"
+  },
+  {
+   "lead": "natfeather",
+   "handle": "natfeather",
+   "city": "Colorado Springs CO \u2014 ~70 min from Denver, drivable, and she works IN Denver (mural at Deadbeat / Milk Bar)",
+   "type": "Tattoo artist",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Artist in Colorado Springs \u2014 tattoos, art commissions, AND murals. 1,468 followers, 412 posts. Books through squareup.com/appointments/book/LSZNV795X9Y9R (+1 link), contact Natftattoos@gmail.com. | Browsed 11/16. Follow state CONFIRMED (Following). DO NOT PITCH A BOOKING PAGE \u2014 she already books on Square and that\u2026"
+  },
+  {
+   "lead": "noahroxit",
+   "handle": "noahroxit",
+   "city": "Las Vegas NV \u2014 Audio Bar, Beer Zombies Brewery, Racks",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Noah Rox Alvarez \u2014 DJ and producer, Las Vegas. Part of @kaizenfrequency. 1,403 followers, 35 posts. | Browsed 11/16. Follow state CONFIRMED (Following). BASS SURGE: CLEAN \u2014 Audio Bar appears but for HIS OWN Open Gate night, hosted by him and Kaizen, not Bass Surge. *** THE WARMEST CONNECTION IN THE DATABASE: HE\u2026"
+  },
+  {
+   "lead": "nofvcksbivens",
+   "handle": "nofvcksbivens",
+   "city": "Las Vegas NV \u2014 Area15",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Vegas DJ and producer. 1,746 followers, 92 posts. Incoming shows listed. FLAG: followed by tkanadubz and itzsabian, both already DMed \u2014 check both threads before any DM. | 11/16: following confirmed. BASS SURGE: CLEAN, but note he posts about Techno Asylum, which is @twisted_promotions' event (Twisted is Skip).\u2026"
+  },
+  {
+   "lead": "obvuschunes_",
+   "handle": "obvuschunes_",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "DJ, 1,520 followers, FIVE links in bio. FLAG: followed by mahalowubz and tkanadubz \u2014 confirm with Mahalo and check the TKANA thread before DMing. | 11/16: following confirmed. Bass Surge: clean \u2014 his circle is @chi.bro, @ripped.pl8s, @its.notiso, @shvtdwn, and DUB@DIRTY nights. FIVE LINKS IN BIO is the gap in one\u2026"
+  },
+  {
+   "lead": "official_superwoman_cc",
+   "handle": "official_superwoman_cc",
+   "city": null,
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 3x\"). | 11/16 RESEARCHED: following confirmed. Gaming creator (#gamergirl content, gamer-friendship posts). TWO OTHER THREADS: she appeared in something that landed on TUBI (she posted about crying seeing it there), and she promotes bookings for BORN Productions (\"When\u2026"
+  },
+  {
+   "lead": "ruzoynovemberr",
+   "handle": "ruzoynovemberr",
+   "city": "Las Vegas NV",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Warm signal (Coco, 10/12): liked Coco's comment on a reel. | 11/16 RESEARCHED: following confirmed. Bass Surge: clean. BIGGER THAN EXPECTED \u2014 he has a full album, \"Don't Forget To Party\", with multiple singles and music videos (Rockidi Yuhh, Came Here To Dance, Throw Dat), AND A CONCERT SERIES OF THE SAME NAME that he\u2026"
+  },
+  {
+   "lead": "rxddmbaddxe (brand launch)",
+   "handle": "rxddmbaddxe",
+   "city": null,
+   "type": "Small shop",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Hailey's riddim clothing brand. 316 followers, 15 posts. SAME PERSON as the \"Hailey (Lash Baddxe)\" row (@lashbaddxe); third account is @haileyyjadee_ (personal). | 11/16: following confirmed. *** WARMING BOTH ACCOUNTS IS FINE \u2014 they are two different businesses and a comment on each reads naturally. THE DM IS WHAT\u2026"
+  },
+  {
+   "lead": "Shannon von Kelly (thevonkelly)",
+   "handle": "thevonkelly",
+   "city": "Denver CO (LOCAL) \u2014 The Squire, 1800 E Colfax; Union Station Great Hall",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "DJ, promoter, and party boss at Dirty Little Secret (@dirtylittlehushhush). DENVER (local). 1,930 followers, 117 posts. Rented Linktree (linktr.ee/dirtylittlehushhush). he/him. | Browsed 11/15. Follow state CONFIRMED (Following). STRONG, CLEAN GAP: he runs TWO WEEKLY RESIDENCIES and has no owned page for either. (1)\u2026"
+  },
+  {
+   "lead": "sj (fourstargrandpa)",
+   "handle": "fourstargrandpa",
+   "city": "Denver CO / Philadelphia (bio: \"denver | phl\") \u2014 LOCAL part of the time",
+   "type": "Creator",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Multi-discipline artist (sj), they/she. Denver and Philadelphia. 3,125 followers, 254 posts. linktr.ee/fourstargrandpa + 1. | Browsed 11/15. Follow state CONFIRMED (Following). THE GAP IS SPRAWL, AND IT IS UNUSUALLY CLEAR \u2014 at least four identities with no single home: (1) musician, debut single \"pennies in the well\"\u2026"
+  },
+  {
+   "lead": "sorathehero",
+   "handle": "sorathehero",
+   "city": "MOVED OUT OF LAS VEGAS ~Sept 2026 \u2014 new base not stated",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 2x\"). | 11/16 RESEARCHED: following confirmed. Bass Surge: clean \u2014 played @technokidslv. *** HE LEFT VEGAS. His own post: \"Almost 2 months since I moved out of Vegas. Do I miss it? Yes. Do I regret it? Absolutely not. I've been a machine grinding away in the studio.\" So\u2026"
+  },
+  {
+   "lead": "The Glass Church (theglasschurch)",
+   "handle": "theglasschurch",
+   "city": null,
+   "type": "Small shop",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "$1 Link Check",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "New luxury resale shop, 68 followers; bio link is a Mercari store (rented, fees, no brand). | Followed 11/14. | Browsed 11/15: 71 followers, 9 posts, 170 following. Category 'Jewelry & Watches Store'. Bigger than 'resale' \u2014 they run their own named eyewear collections (Terracotta Wood, Cerulean Wood, Red Wine Wood:\u2026"
+  },
+  {
+   "lead": "thismightbeabby (3cho4ng3l.exe)",
+   "handle": "3cho4ng3l.exe",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Hard dance DJ and artist with a current release and an existing Linktree. 2,450 followers, 383 posts. The handle and display name differ from the Linktree name (thismightbeabby), which is a findability problem a single branded page fixes. FLAG: followed by katkalaniiie and tkanadubz plus 7 more \u2014 check with Mahalo\u2026"
+  },
+  {
+   "lead": "Trippy NonVerbal (trippy_nonverbal)",
+   "handle": "trippy_nonverbal",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Producer/DJ, 738 followers, 391 posts. Booking via trippymusic444@gmail.com, SoundCloud link + 1. Founder of @theverbofnon. | Followed 11/14. | Browsed 11/15: he is not just a DJ, he RUNS an event brand \u2014 @theverbofnon \u2014 and has a real ticketed event on the books: Christmas Krampus Wook Rave at Marlo's Nightclub, Dec\u2026"
+  },
+  {
+   "lead": "xyro.dj",
+   "handle": "xyro.dj",
+   "city": "Las Vegas NV (afterhours circuit) \u2014 also plays Salt Lake City",
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 2x\"). | 11/16 RESEARCHED: following confirmed. Bass Surge: clean. XYR\u00d8 \u2014 hard techno and afterhours specialist, which is a distinct niche: @plumhouse Vegas afterhours, @dmn.hrs, Goth Circus afters for @lickndipevents x @sxtcy.la, and a @psydequestlv debut on closing\u2026"
+  },
+  {
+   "lead": "Alexander HG (edgarblessyou)",
+   "handle": "edgarblessyou",
+   "city": "Nashville / Murfreesboro, TN",
+   "type": "Beauty",
+   "priority": "P3 maybe",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Working barber, Nashville area, taking appointments through Booksy plus 2 more links and a collaborations email. 989K followers. The Booksy link in bio is an enormous raw invite URL full of tracking parameters \u2014 the clearest ugly-link problem in the batch, and easy to show rather than explain. | 11/16: following\u2026"
+  },
+  {
+   "lead": "biiinky",
+   "handle": "biiinky",
+   "city": "Denver CO (LOCAL to Coco)",
+   "type": "Beauty",
+   "priority": "P3 maybe",
+   "status": "Followed",
+   "offer": "$25 Quick Page",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Bianca, licensed medical esthetician, DENVER (local to Coco). 1,626 followers, 29 posts. | Browsed 11/15. Follow state CONFIRMED (button reads Following). NO LINK IN BIO AT ALL \u2014 a licensed medical practitioner with no booking path, no service list, and no prices; everything must come through DMs. Clean $25 page case:\u2026"
+  },
+  {
+   "lead": "bloodcultures",
+   "handle": "bloodcultures",
+   "city": null,
+   "type": "Creator",
+   "priority": "P3 maybe",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Music artist/label account (Blood Cultures), 19.4K followers. Release-driven, drop.cobrand.com link. | 11/16: following confirmed. Release machine with real production values: OVERLORD music video directed by @joebressler, a video with @jordananye directed by @saleembarbados, and Skate Story: Vol. I (Deluxe) \u2014 34\u2026"
+  },
+  {
+   "lead": "DJ_Dave (dj_dave____)",
+   "handle": "dj_dave____",
+   "city": "Tour dates span US, Europe, Australia; home base not stated",
+   "type": "DJ / event",
+   "priority": "P3 maybe",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "323K followers (up from 318K), 21 posts. \"Making music with code\". linktr.ee/dj_dave + 1. Runs the Hardcore Software tour. | 11/16: following confirmed. *** SAFETY NOTE: her \"GIVE IT 2 ME\" music video post asks people to comment the phrase to \"receive the malware and experience this visual yourself, on your own\u2026"
+  },
+  {
+   "lead": "dossxoxoxo",
+   "handle": "dossxoxoxo",
+   "city": "New York / Brooklyn \u2014 Paragon residency",
+   "type": "DJ / event",
+   "priority": "P3 maybe",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "DOSS \u2014 music artist, 40.5K followers, 111 posts. Linktree in bio. | 11/16: following confirmed. NEW YORK club fixture (trance, house, drum and bass). Has a RECURRING Paragon Brooklyn residency on Thursdays plus a fall tour with CFCF, and both live only on a Linktree. Featured on @elevatormusic.live. Large audience,\u2026"
+  },
+  {
+   "lead": "EDMArmy.com (edm_army_)",
+   "handle": "edm_army_",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P3 maybe",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "EDM news, events, and memes media brand with its own site (edmarmy.com) + 3 links and a business email. 205K followers, 3,038 posts. | 11/16: following confirmed. Set Relationship = Partner or collaborator. They write real editorial (a Daily Bread origin story, a Red Rocks geology history, John Summit's Grammys\u2026"
+  },
+  {
+   "lead": "fracturedlight.exe",
+   "handle": "fracturedlight.exe",
+   "city": null,
+   "type": "Creator",
+   "priority": "P3 maybe",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "ash \u2014 digital creator, 99.4K followers, 77 posts. Cross-posts to TikTok. | 11/16: following confirmed. Content is short moody/ambient reels with one-line captions (\"the memory is unclear but the feeling remains\", \"miles from u\"). No products, no bookings, no links \u2014 the account is an aesthetic, not a business, so\u2026"
+  },
+  {
+   "lead": "Good Luck Club (goodluckdenver)",
+   "handle": "goodluckdenver",
+   "city": null,
+   "type": "Venue",
+   "priority": "P3 maybe",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "From c.c.rizz thread 11/16. Denver bar on South Broadway, 4,626 followers. ALREADY FOLLOWED by coco.systems. Has its own site at goodluckdenver.com so there is NO link-page gap. Same shape as Hooked on Colfax: the angle here is event flyers or an ops fix, not a page. Do not pitch a page."
+  },
+  {
+   "lead": "itisi_siru",
+   "handle": "itisi_siru",
+   "city": null,
+   "type": "Creator",
+   "priority": "P3 maybe",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Nathaniel Maddison \u2014 photographer and yoga instructor, 24.7K followers, 2,287 posts. Bio lists a photo collective and two yoga accounts. | 11/16: following confirmed. Shoots ICM (intentional camera movement) work and asks followers for favourites, so he invites engagement. Also makes yoga-flow reels scored to\u2026"
+  },
+  {
+   "lead": "kittcrusaders",
+   "handle": "kittcrusaders",
+   "city": "Los Angeles CA \u2014 1038 S. Robertson Blvd; Adoption Sundays at 100 N. Larchmont (REMOTE ONLY, not a local lead)",
+   "type": "Small shop",
+   "priority": "P3 maybe",
+   "status": "Followed",
+   "offer": "$1 Link Check",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "501c3 LA kitten and cat rescue, they/them. 19.7K followers, 13,063 posts. Remote only. | 11/15 \u2014 *** CHECKED THEIR LINKTREE, AND THE OPS PITCH IS DEAD. I WAS WRONG EARLIER. *** I flagged this as the second-best ops/CRM fit on the assumption the adoption pipeline was being run by hand. It is not. They already run\u2026"
+  },
+  {
+   "lead": "meat.computer",
+   "handle": "meat.computer",
+   "city": null,
+   "type": "Creator",
+   "priority": "P3 maybe",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Musician (0_o) with Spotify artist link in bio. 63.7K followers, 9 posts. Strong audience for a release link page; a bio link is the offer hook."
+  },
+  {
+   "lead": "a.human.called.verto",
+   "handle": "a.human.called.verto",
+   "city": null,
+   "type": "Creator",
+   "priority": "Skip",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Verto \u2014 drummer. 701 followers, 486 posts, 2,572 following. Bio links @we.are.in.parentheses (his band) and @human.person.records (a label), with linktr.ee/in.parentheses. | Browsed 11/16. Follow state CONFIRMED (Following). *** SET TO SKIP \u2014 WRONG TARGET, per the standing instruction to skip judgement calls and note\u2026"
+  },
+  {
+   "lead": "BLVCKFENG",
+   "handle": "blvckfeng.music",
+   "city": "Las Vegas",
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "BLVCKFENG \u2014 dubstep/riddim DJ, Las Vegas and Phoenix. 1,296 followers, 23 posts. | Browsed 11/16. Follow state CONFIRMED (Following). *** SET TO SKIP \u2014 BASS SURGE JUDGEMENT CALL, recorded not escalated, per standing instruction. The evidence: @bass_surgelv posted \"Our brother @blvckfeng.music thank you so much for\u2026"
+  },
+  {
+   "lead": "da.impaler",
+   "handle": "da.impaler",
+   "city": "Las Vegas NV \u2014 plays We All Scream, The Wall at Area 15; also San Francisco",
+   "type": "Creator",
+   "priority": "Skip",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Da !mpaler, Las Vegas DJ. 1,872 followers, 33 posts. Bookings through bookings@ravehousetalent.com. Bio link linktr.ee/sh0wtim3_t. | *** 11/16: SET TO SKIP \u2014 BASS SURGE JUDGEMENT CALL, per Coco's standing instruction to skip borderline cases and just record them. The evidence: a @bass_surgelv \"Riddim Mansion / Join\u2026"
+  },
+  {
+   "lead": "drraaculetk",
+   "handle": "drraaculetk",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "T-K \u2014 DJ and artist, 852 followers, 11 posts. Bookings by DM. | *** 11/16: SKIP \u2014 Bass Surge. His own post reads \"VEGASSSS, TAP INNNN \u2014 We outside this Wednesday for KAOTIK WEDNESDAY x BASS SURGE at Audio Bar! Pull up and catch T-K LIVE AT 10 PM.\" He is promoting a Bass Surge night as his own set. Recorded, not\u2026"
+  },
+  {
+   "lead": "Klouded Events (kloudedevents)",
+   "handle": "kloudedevents",
+   "city": "Las Vegas NV \u2014 runs events at @audiobarlv",
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Rave event collective, Vegas. 317 followers, 12 posts. NO link in bio despite five named recurring events (Camp Klouded, Today Land, Psychedelic Rain, Kloudy @ThePark, Acid Rain). | Browsed 11/16. Follow state CONFIRMED (Following). *** 11/16: SET TO SKIP \u2014 BASS SURGE TIE, BUT A WEAKER KIND THAN THE OTHERS, SO REVERSE\u2026"
+  },
+  {
+   "lead": "Nicole Mariah (bassbaby_music)",
+   "handle": "bassbaby_music",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Nicole Mariah / Bass Baby \u2014 Brazilian dubstep DJ, Las Vegas. 1,549 followers, 146 posts. Second account @nicolemariahr__. | Browsed 11/16. Follow state CONFIRMED (Following). *** SET TO SKIP \u2014 BASS SURGE JUDGEMENT CALL, recorded not escalated. Evidence: a post on her alt account @nicolemariahr__, carried on this grid,\u2026"
+  },
+  {
+   "lead": "psyf1ow",
+   "handle": "psyf1ow",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Previously unresearched (\"Coco list 10/11, seen 2x\"). | *** 11/16 RESEARCHED \u2014 SKIP, BASS SURGE. In her own caption's credits list she writes \"\ud83e\udde0: @better_together.lv @bass_surgelv @blu3noizeproduction @creativ_ent...\" \u2014 crediting Bass Surge directly as part of her support network. Recorded, not escalated. *** Notably\u2026"
+  },
+  {
+   "lead": "pvnchomusic",
+   "handle": "pvnchomusic",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "Skip",
+   "status": "Followed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "pancho \u2014 artist, 2,531 followers. Bookings by email or DM; rented Linktree. | *** 11/16: SKIP \u2014 Bass Surge. A @bass_surgelv \"BASS SANCTUARY / Bass Surge Wednesdays returns to Audiobar\" post sits on his grid, and he repeatedly thanks @twisted_promotions (also skipped) alongside @syndicate.undrground, @heist.lv, and\u2026"
+  },
+  {
+   "lead": "twisted_promotions",
+   "handle": "twisted_promotions",
+   "city": "Las Vegas NV \u2014 Discopussy, Area15 (The Wall)",
+   "type": "Venue",
+   "priority": "Skip",
+   "status": "Followed",
+   "offer": "$50 link bundle",
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Event promoter (Twisted / Social Club), 4,070 followers, 193 posts. Rented Linktree. | *** 11/16: SKIPPED PER COCO, on the Bass Surge tie. @komodin.wav (blacklisted) posted \"Show: Ape Sh*t, Date: 3/14, Venue: The wall Area 15, Collectives: Bass Surge & Twisted\" \u2014 so Twisted co-produced an event with Bass Surge, the\u2026"
+  },
+  {
+   "lead": "Da Blu3 / Blu3 Noize Production",
+   "handle": "da_blu3_",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "Paid",
+   "offer": "Custom quote",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": 35,
+   "replied": true,
+   "keep_exception": false,
+   "notes": "CORRECTED 10/25: NOT a closed deal. Paid $45 on 10/20 for domain move and migration/setup instructions, but work is ongoing: BnP asked about adding new karaoke flyers to the site and Coco is actively building. BnP gave written OK to use their content in COCO Systems marketing (\"go ahead!\"). BnP separately offered Coco\u2026"
+  },
+  {
+   "lead": "IKY VICKY (ikyvickymusic)",
+   "handle": "ikyvickymusic",
+   "city": "Las Vegas",
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "Replied",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": "2026-10-23",
+   "dm_attempts": 3,
+   "amount": null,
+   "replied": true,
+   "keep_exception": false,
+   "notes": "Tech house DJ/producer, 1,744 followers. Next show 10/17 @rompiendoeventos. Rented Linktree. Warm: katkalaniiie + mahalowubz."
+  },
+  {
+   "lead": "Smke (smkemusic)",
+   "handle": "smkemusic",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "Replied",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": "2026-10-23",
+   "dm_attempts": 3,
+   "amount": null,
+   "replied": true,
+   "keep_exception": false,
+   "notes": "DJ/producer, 1,587 followers. Next show 10/24 Sanzu @discopussy; new release 'CPU CRASHOUT'. SoundCloud + 2 links. Warm: katkalaniiie + mahalowubz."
+  },
+  {
+   "lead": "TKANA (tkanadubz)",
+   "handle": "tkanadubz",
+   "city": "Las Vegas",
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "Replied",
+   "offer": "$25 Quick Page",
+   "followup": "2026-10-23",
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": true,
+   "keep_exception": false,
+   "notes": "Vegas riddim DJ, 3,190 followers. Bookings to a Gmail; 'Upcoming Shows' on a rented Linktree. Warm: katkalaniiie + mahalowubz. | ACTIVE DEAL (browser check 10/25): 10/13 replied liking Mahalo's page. 10/14 said yes to a page + flyers, sent event details. Coco sent $25 starter-page terms (one page, basic styling, 1\u2026"
+  },
+  {
+   "lead": "Wckd Entertainment (wckd_ent)",
+   "handle": "wckd_ent",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "Replied",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": null,
+   "dm_attempts": 1,
+   "amount": null,
+   "replied": true,
+   "keep_exception": false,
+   "notes": "Rented Beacons (beacons.ai/rockbottomrec + 3 more links). 1,628 followers; live-streams new artists, open call for all genres. Co-hosting Kaizen Frequency's one-year, two-stage takeover at Audio Bar. Source: Coco list, 10 Oct. | 10/15 reply: 'Wordpress is cool like that\u2026 any way I can assist?' then 'I can talk to my\u2026"
+  },
+  {
+   "lead": "BuzzKill (buzzkill._.music)",
+   "handle": "buzzkill._.music",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "Unfollow (temp block/restrict)",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": "2026-10-23",
+   "dm_attempts": 3,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Bookings to a Gmail; shows listed in bio: Farmlands 10/9-10, Booville 10/16-17, NOXV 10/21, Sheez-it 11/7, 12/5. No link at all. Warm: mahalowubz. | Blocked in IG, 11/30."
+  },
+  {
+   "lead": "Liv V (tinkliv)",
+   "handle": "tinkliv",
+   "city": "Las Vegas",
+   "type": "DJ / event",
+   "priority": "P1 hot",
+   "status": "Unfollow (temp block/restrict)",
+   "offer": "Free flyer \u2192 $25 page",
+   "followup": "2026-10-23",
+   "dm_attempts": 3,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Connector: bar manager @audiobarlv, DJ manager @whitewhale.lv, events @bittersweet.lv. No link in bio. Door to 3 venue/event accounts. Warm: followed by katkalaniiie. | Browser check 10/25: inbox shows 'You sent an attachment,' 5 days ago; no reply visible. Follow-up was due 10/23, overdue. | Blocked in IG, 11/30."
+  },
+  {
+   "lead": "ourfest.co",
+   "handle": "ourfest.co",
+   "city": "Denver CO (LOCAL to Coco)",
+   "type": "Venue",
+   "priority": "Hold (A-tier)",
+   "status": "Warmed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Denver's first community-owned events co-op. 10.1K followers, 357 posts. Owns ourfest.co. | 11/15 \u2014 *** VERIFIED THE SITE, AND THE OPS PITCH IS DEAD. I WAS WRONG EARLIER. *** I flagged this as the best strategic fit in the database on the assumption they were running votes and membership by hand. They are not. They\u2026"
+  },
+  {
+   "lead": "drezomusic",
+   "handle": "drezomusic",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Warmed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Music artist (Drezo), label-linked (Omens Records), 43.4K followers, 28 posts. Official website in bio. Label-backed artist; Q: pitch the label or the artist?"
+  },
+  {
+   "lead": "eq__connection",
+   "handle": "eq__connection",
+   "city": null,
+   "type": "DJ / event",
+   "priority": "P2 good",
+   "status": "Warmed",
+   "offer": null,
+   "followup": null,
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "Musician/band (EQ), debut EP out now, 22.9K followers, 97 posts. Bio lists management and Linktree. Q: pitch management or the band directly?"
+  },
+  {
+   "lead": "The Bench (unworked backlog)",
+   "handle": "",
+   "city": "",
+   "type": "aggregate",
+   "priority": "P3",
+   "status": "To research",
+   "offer": "",
+   "followup": "",
+   "dm_attempts": null,
+   "amount": null,
+   "replied": false,
+   "keep_exception": false,
+   "notes": "338 to_research + 80 to_dm + 148 marked no = 566 leads sitting unworked, out of 737 total in Online Leads (or the Google Sheet, if that's now live \u2014 see QUESTS). This one row stands in for all of them so the map doesn't balloon to hundreds of entries."
+  }
+ ],
+ "clients": [
+  {
+   "lead": "Mahalo Wubz",
+   "handle": "mahalowubz",
+   "city": "Las Vegas",
+   "type": "DJ / event",
+   "status": "Promo build",
+   "value": "$0 (promo)",
+   "notes": "Live link page (sample). Refresh with new art pending upload. Domain moves to her at handoff."
+  },
+  {
+   "lead": "Blu3 Noize Production (BnP / Da Blu3)",
+   "handle": "da_blu3",
+   "city": "Las Vegas",
+   "type": "Event production / equipment rentals",
+   "status": "Active \u2014 one real sale, work ongoing",
+   "value": "$35\u2013$45 collected (figures disagree, see STAT), $110 original quote for the full job",
+   "notes": "Terms: 50% down + materials, 50% on completion. Moving the site to its own domain (registered via Spaceship.com) and adding PayPal deposits. Ask for the 10% referral reward and marketing-use permission once delivery is complete."
+  },
+  {
+   "lead": "TKANA",
+   "handle": "",
+   "city": "",
+   "type": "Lead, possibly still open",
+   "status": "Unresolved",
+   "value": "$25 starter-page terms sent 10/14, no visible resolution",
+   "notes": "Test build at tkana-link-testv1.coco-3ae.workers.dev. Reads like a dropped near-sale, not a dead lead. One follow-up DM would settle it either way."
+  }
+ ],
+ "bestiary": [
+  {
+   "name": "The Dead Handle",
+   "date": "2026-10-09",
+   "symptom": "/follow DM buttons pointed to the old Instagram handle, which no longer existed.",
+   "cause": "Instagram handle changed to @coco.systems; site links still used the old one.",
+   "fix": "Handle hotfix shipped 9 Oct; every link updated.",
+   "prevention": "Phone-test every DM button after any handle or link change."
+  },
+  {
+   "name": "The 429 Wall",
+   "date": "2026-10-09",
+   "symptom": "Instagram returned \"too many requests\" (429) during a warming burst.",
+   "cause": "Too many actions too fast from a brand-new account.",
+   "fix": "Paced outreach.",
+   "prevention": "Max 20 DMs a day, 3\u20135 minutes apart. Stop at \"Try again later\"."
+  },
+  {
+   "name": "The Personal Venmo",
+   "date": "2026-10-10",
+   "symptom": "Payments were planned through a personal Venmo.",
+   "cause": "Business processors were still in verification.",
+   "fix": "Venmo business profile @CRMCOCO only.",
+   "prevention": "Creators with adult links use Stripe only. Never PayPal for creators. Never a personal Venmo."
+  },
+  {
+   "name": "The Public README",
+   "date": "2026-10-09",
+   "symptom": "An internal README (README-PUSH-THIS.txt) went public on crmconsultco.com.",
+   "cause": "It was included in the upload folder.",
+   "fix": "Deleted (CEO). Note: the Notion task to delete it was still open at sync time.",
+   "prevention": "No READMEs or notes in upload folders."
+  },
+  {
+   "name": "The Pasted Key",
+   "date": "before 2026-10-07",
+   "symptom": "A Stripe test secret key was pasted into chat.",
+   "cause": "Sharing setup details in chat.",
+   "fix": "Roll the key. Note: the Notion task \"Roll Stripe test secret key\" was still open at sync time.",
+   "prevention": "Keys live only in Script Properties or a password manager. Never in chat, code, or files."
+  },
+  {
+   "name": "The Twin Logs",
+   "date": "2026-10",
+   "symptom": "Two CEO decisions logs existed.",
+   "cause": "Docs saved in two places.",
+   "fix": "One source: claude/ceo-decisions-log.md.",
+   "prevention": "Log decisions only there. Note: a root-level ceo-decisions-log.md still shows in the project list at sync time."
+  },
+  {
+   "name": "The Scraper Temptation",
+   "date": "unknown",
+   "symptom": "Idea: scrape Instagram to collect leads automatically.",
+   "cause": "Wanting leads faster.",
+   "fix": "Rejected for ban and terms-of-service risk.",
+   "prevention": "Human-paced lead collection only."
+  },
+  {
+   "name": "The Placeholder Links",
+   "date": "2026-10-11",
+   "symptom": "Mahalo's sample page (sent to 10 DJs as proof) had TikTok, Spotify, and Threads buttons pointing to template placeholders (YOUR_HANDLE).",
+   "cause": "Template links never filled in; page not click-tested before being used as proof.",
+   "fix": "Buttons removed in the refresh (pending upload).",
+   "prevention": "Click every link on a page before sending it to anyone. Added by Marketing; CEO to confirm."
+  },
+  {
+   "name": "The Hardcoded Root",
+   "date": "2026-11-30",
+   "symptom": "crmcoco.com/crmconsultco.com links broke intermittently after the domain regroup, even after the Cloudflare redirect was reconfigured.",
+   "cause": "The redirect was never the real monster \u2014 site-wide internal links were hardcoded to the old domain, baked into the pages themselves.",
+   "fix": "Found, fixed, deployed, and verified live on 11/30.",
+   "prevention": "Full technical detail lives in ceo-decisions-log.md, not here. Click-test internal links after any domain change, the same way The Placeholder Links rule already asks for creator sample pages."
+  },
+  {
+   "name": "The Phantom Checkbox",
+   "date": "2026-11-30",
+   "symptom": "The decision log says the Keep-exception checkbox was set for INSAN3 and Carrie Shipley (02:29 entry) so the 3-strike unfollow rule would skip them. Notion, checked live tonight, shows both still unchecked \u2014 both are currently flagged unfollow-due.",
+   "cause": "Unclear \u2014 either the Notion edit didn't save, or the decision log recorded an intent that was never actually clicked through.",
+   "fix": "Not fixed here. Coco knows Carrie in person and wants tattoo work from her regardless of whether she becomes a client, which is exactly the kind of lead this checkbox exists to protect \u2014 worth setting for real in Notion, not just in the log.",
+   "prevention": "After checking a box in Notion for a reason this important, reload the row and confirm it stuck before logging it as done."
+  },
+  {
+   "name": "The Dead Task List",
+   "date": "2026-11-30",
+   "symptom": "Every open row in Notion Tasks is dated Oct 7\u201311, even though a large amount of real operational work has happened since.",
+   "cause": "Operational tracking quietly moved into ceo-decisions-log.md's \u201cNext step\u201d lines without the Tasks board being retired or migrated.",
+   "fix": "This Codex's own QUESTS \u2192 Side Quests is now rebuilt from the decision log instead of Notion Tasks.",
+   "prevention": "Don't trust the Tasks board for \u201cwhat's open\u201d until it's either revived or formally retired. Pick one place for open work and say so out loud."
+  },
+  {
+   "name": "The Three-Headed Dollar",
+   "date": "2026-11-30",
+   "symptom": "The one real sale shows three different amounts: $35 (Notion Amount field), $45 (that same row's own Gap note), $110 (Company_Overview.md's original quote for the whole job).",
+   "cause": "The $110 is a pre-work quote for ongoing work, not a collected figure \u2014 that part is explained. The $35-vs-$45 gap is not explained anywhere found tonight.",
+   "fix": "Not resolved here on purpose \u2014 this file surfaces the gap rather than guessing which number is right.",
+   "prevention": "Record the collected amount in one place at the moment it's collected, and don't let a Gap note and a structured field disagree silently."
+  },
+  {
+   "name": "The Moved Pipeline",
+   "date": "2026-11-30",
+   "symptom": "This Codex's MAP tab (and the 737-lead count in STAT) comes from Notion Online Leads. Coco said, the same day, that lead tracking moved off Notion to a Google Sheet (\u201cIG Research Leads URLs\u201d) and that he \u201cworks off the sheet now.\u201d",
+   "cause": "The move happened in conversation, not in a system this session had a connection to at sync time.",
+   "fix": "Not fixed here \u2014 MAP still reflects Notion because that's what was connected. Flagged instead of silently treated as current.",
+   "prevention": "Next sync: confirm whether the Sheet or Notion (or both) is live, and connect whichever is real before trusting the lead count again. See QUESTS \u2192 side."
+  }
+ ]
+};
+/* =================== END DATA BLOCK (UI code below) ====================== */
+</script>
+<style>
+  :root {
+    --bg: #050705; --panel: #08100a; --line: #1d3a24; --g: #36f075; --g2: #8dffb4; --dim: #4f8a60;
+    --amber: #ffcf5a; --red: #ff6b6b; --blue: #6fd6ff;
+    --mono: Consolas, "DejaVu Sans Mono", "Lucida Console", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(ellipse at 50% 0%, #0b1a0f 0%, var(--bg) 70%);
+    color: var(--g); font: 14px/1.45 var(--mono);
+    text-shadow: 0 0 6px rgba(54,240,117,0.35);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px);
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-shadow: inherit; }
+
+  header { padding: 10px 16px 6px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+  .brand { font-weight: 700; letter-spacing: 0.12em; }
+  .brand small { color: var(--dim); font-weight: 400; letter-spacing: 0.04em; margin-left: 8px; }
+  .xp { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 10px; }
+  .xp .bar { flex: 1; height: 12px; border: 1px solid var(--g); position: relative; background: #031006; }
+  .xp .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--g); box-shadow: 0 0 10px var(--g); }
+  .xp .lbl { white-space: nowrap; color: var(--g2); }
+
+  nav.tabs { display: flex; gap: 2px; padding: 8px 16px 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav.tabs button { padding: 6px 14px; letter-spacing: 0.14em; border: 1px solid transparent; border-bottom: 0; color: var(--dim); white-space: nowrap; }
+  nav.tabs button.on { color: var(--bg); background: var(--g); text-shadow: none; border-color: var(--g); }
+  nav.tabs .hint { margin-left: auto; color: var(--dim); font-size: 12px; align-self: center; white-space: nowrap; padding-left: 12px; }
+  nav.subs { display: flex; gap: 14px; padding: 8px 16px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--line); }
+  nav.subs button { color: var(--dim); padding: 2px 0; }
+  nav.subs button.on { color: var(--g); border-bottom: 2px solid var(--g); }
+  .search { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .search input { background: #031006; border: 1px solid var(--line); color: var(--g); font: inherit; padding: 4px 8px; width: 220px; outline: none; }
+  .search input:focus { border-color: var(--g); }
+
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, 40%) 1fr; }
+  .list { overflow-y: auto; border-right: 1px solid var(--line); padding: 6px 0; }
+  .grp { padding: 10px 16px 4px; color: var(--amber); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .item { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; padding: 5px 16px; }
+  .item .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .m { color: var(--dim); font-size: 12px; white-space: nowrap; }
+  .item.sel { background: var(--g); color: var(--bg); text-shadow: none; }
+  .item.sel .m { color: #0b2a14; }
+  .item:hover:not(.sel) { background: rgba(54,240,117,0.08); }
+  .empty { padding: 16px; color: var(--dim); }
+
+  .detail { overflow-y: auto; padding: 16px 22px 28px; }
+  .detail h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: 0.04em; color: var(--g2); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+  .chip { border: 1px solid var(--g); padding: 0 6px; font-size: 12px; }
+  .chip.done { border-color: var(--g); color: var(--g); }
+  .chip.active, .chip.doing { border-color: var(--amber); color: var(--amber); }
+  .chip.locked, .chip.inbox { border-color: var(--dim); color: var(--dim); }
+  .chip.blocked { border-color: var(--red); color: var(--red); }
+  table.kv { border-collapse: collapse; width: 100%; margin: 6px 0 12px; }
+  table.kv td { border-top: 1px dashed var(--line); padding: 6px 8px 6px 0; vertical-align: top; }
+  table.kv td:first-child { color: var(--dim); width: 34%; white-space: nowrap; padding-right: 14px; }
+  .detail ul { margin: 6px 0 12px 18px; padding: 0; }
+  .detail li { margin: 3px 0; }
+  .detail p { margin: 6px 0 12px; }
+  .detail code { color: var(--blue); word-break: break-all; }
+  .meter { height: 10px; border: 1px solid var(--g); margin: 4px 0 2px; position: relative; }
+  .meter i { position: absolute; inset: 0 auto 0 0; background: var(--g); }
+  .note { color: var(--dim); font-size: 12px; }
+
+  footer { border-top: 1px solid var(--line); padding: 6px 16px; color: var(--dim); font-size: 12px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  footer .resetbtn { margin-left: auto; color: var(--dim); text-decoration: underline; text-decoration-style: dotted; }
+  footer .resetbtn:hover { color: var(--red); }
+
+  header .xp#qxp { min-width: 180px; }
+  .markbtn { display: inline-block; margin: 4px 0 2px; padding: 4px 12px; border: 1px solid var(--g); color: var(--g); }
+  .markbtn:hover { background: var(--g); color: var(--bg); }
+  .chip.done { border-color: var(--g); color: var(--g); background: rgba(54,240,117,0.1); }
+  .mynote { width: 100%; background: #031006; border: 1px solid var(--line); color: var(--g); font: inherit; padding: 6px 8px; margin-top: 4px; resize: vertical; outline: none; }
+  .mynote:focus { border-color: var(--g); }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; grid-template-rows: minmax(150px, 38vh) 1fr; }
+    .list { border-right: 0; border-bottom: 1px solid var(--line); }
+    .search { margin-left: 0; width: 100%; }
+    .search input { flex: 1; width: auto; }
+    nav.tabs .hint { display: none; }
+    .xp { flex-wrap: wrap; }
+    .xp .bar { order: 3; flex: 1 1 100%; }
+    .xp .lbl { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">COCO.SYS // CODEX<small>v1 · interactive</small></div>
+  <div class="xp" id="xp"></div>
+  <div class="xp" id="qxp"></div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<nav class="subs" id="subs"></nav>
+<main>
+  <div class="list" id="list" role="listbox" aria-label="Entries"></div>
+  <section class="detail" id="detail" aria-live="polite"></section>
+</main>
+<footer id="foot"></footer>
+<script>
+(function () {
+  "use strict";
+  const C = CODEX;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = n => "$" + Number(n).toLocaleString("en-US");
+  const kv = pairs => "<table class=\"kv\">" + pairs.filter(p => p[1] != null && p[1] !== "").map(p => "<tr><td>" + esc(p[0]) + "</td><td>" + (p[2] ? p[1] : esc(p[1])) + "</td></tr>").join("") + "</table>";
+  const chip = (txt, cls) => txt ? "<span class=\"chip " + esc(cls || String(txt).toLowerCase().replace(/[^a-z]/g, "")) + "\">" + esc(txt) + "</span>" : "";
+  const ul = arr => "<ul>" + arr.map(b => "<li>" + esc(b) + "</li>").join("") + "</ul>";
+  const docLine = d => d ? kv([["Source", "<code>" + esc(d) + "</code>", true]]) : "";
+  const prio = p => ({ P1: 1, P2: 2, P3: 3 }[(p || "").slice(0, 2)] || 9);
+  const statusOrder = s => ({ Doing: 1, Blocked: 2, "This week": 3, Inbox: 4 }[s] || 9);
+  const yn = b => b === true ? "Yes" : b === false ? "No" : "—";
+
+  /* ---------- v1: personal progress layer (checkboxes + notes), separate from synced CODEX data ---------- */
+  const STORE_KEY = "cocoCodexProgress";
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return { done: {}, notes: {} };
+      const p = JSON.parse(raw);
+      return { done: p.done || {}, notes: p.notes || {} };
+    } catch (e) { return { done: {}, notes: {} }; }
+  }
+  function saveProgress() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(PROGRESS)); } catch (e) { /* per-viewer only, fine to lose */ }
+  }
+  let PROGRESS = loadProgress();
+  function toggleDone(id) { PROGRESS.done[id] = !PROGRESS.done[id]; saveProgress(); }
+  function setNote(id, text) { PROGRESS.notes[id] = text; saveProgress(); }
+
+  const sideIds = () => C.quests.side.map((t, i) => "sq" + i);
+  const sideDoneCount = () => sideIds().filter(id => PROGRESS.done[id]).length;
+  const questLevel = () => 1 + Math.floor(sideDoneCount() / 3);
+  const questPct = () => { const total = sideIds().length || 1; return Math.max(2, Math.min(100, (sideDoneCount() / total) * 100)); };
+
+  /* ---------- revenue / XP ---------- */
+  const rev = C.stat.revenue;
+  const nextGoal = rev.goals.find(g => g.target && g.target > rev.collected && g.state !== "done") || rev.goals[rev.goals.length - 1];
+  const pct = t => Math.max(0.5, Math.min(100, (rev.collected / t) * 100));
+  function renderXP() {
+    document.getElementById("xp").innerHTML =
+      "<span class=\"lbl\">XP " + money(rev.collected) + "</span><div class=\"bar\" title=\"Revenue toward the next goal\"><i style=\"width:" + pct(nextGoal.target) + "%\"></i></div>" +
+      "<span class=\"lbl\">NEXT: " + esc(nextGoal.name) + " · " + money(nextGoal.target) + "</span>";
+    document.getElementById("qxp").innerHTML =
+      "<span class=\"lbl\">QUESTS " + sideDoneCount() + "/" + sideIds().length + "</span><div class=\"bar\" title=\"Side quests you've personally checked off\"><i style=\"width:" + questPct() + "%\"></i></div>" +
+      "<span class=\"lbl\">LEVEL " + questLevel() + "</span>";
+  }
+  renderXP();
+
+  /* ---------- view builders: each returns [{id, group, title, meta, html, text}] ---------- */
+  const item = (o) => Object.assign({ text: [o.title, o.meta, o.group].join(" ") }, o);
+
+  const V = {
+    STAT: {
+      Status: () => {
+        const o = C.stat.outreach, side = C.quests.side;
+        const by = s => side.filter(t => t.status === s).length;
+        const out = [
+          item({ id: "mission", group: "Mission", title: "Mission", meta: "", html: "<h2>Mission</h2><p>" + esc(C.stat.mission) + "</p>" }),
+          item({ id: "revenue", group: "Revenue", title: "Revenue collected", meta: money(rev.collected),
+            html: "<h2>Revenue collected: " + money(rev.collected) + "</h2><p class=\"note\">" + esc(rev.note) + "</p>" +
+              rev.goals.map(g => "<div style=\"margin:10px 0\">" + chip(g.state) + " " + esc(g.name) + (g.target ? " · " + money(g.target) : "") +
+                (g.target ? "<div class=\"meter\"><i style=\"width:" + pct(g.target) + "%\"></i></div><span class=\"note\">" + money(rev.collected) + " / " + money(g.target) + (g.note ? " · " + esc(g.note) : "") + "</span>" : (g.note ? "<br><span class=\"note\">" + esc(g.note) + "</span>" : "")) + "</div>").join("") }),
+          item({ id: "outreach", group: "Pipeline", title: "Outreach pipeline", meta: o.dmed + " DMed",
+            html: "<h2>Outreach pipeline</h2>" + kv([["Warmed", o.warmed], ["DMed", o.dmed], ["Replied", o.replied], ["Paid", o.paid], ["To DM", o.to_dm], ["To research", o.to_research],
+              ["Followed", o.followed], ["Blacklisted", o.blacklisted], ["Unfollow (due)", o.unfollow], ["Blocked / revisit", o.blocked_revisit], ["Marked no", o.no], ["Total leads", o.total]]) +
+              "<p class=\"note\">" + esc(o.note) + "</p>" }),
+          item({ id: "sideq", group: "Pipeline", title: "Side quests open", meta: side.length + " open",
+            html: "<h2>Side quests open: " + side.length + "</h2>" + kv([["Doing", by("Doing")], ["Blocked", by("Blocked")], ["This week", by("This week")], ["Inbox", by("Inbox")]]) +
+              kv(["Coco", "CEO", "Engineering", "Marketing", "Finance"].map(w => [w, side.filter(t => t.owner === w).length])) +
+              "<p class=\"note\">Details in DATA → Side Quests, now with checkboxes. Source: ceo-decisions-log.md “Next step” lines (Notion Tasks has been stale since ~Oct 11 — see BESTIARY).</p>" })
+        ];
+        rev.goals.forEach((g, i) => out.push(item({ id: "goal" + i, group: "Goals", title: g.name, meta: g.state,
+          html: "<h2>" + esc(g.name) + "</h2><div class=\"chips\">" + chip(g.state) + "</div>" +
+            (g.target ? "<div class=\"meter\"><i style=\"width:" + pct(g.target) + "%\"></i></div><p class=\"note\">" + money(rev.collected) + " / " + money(g.target) + "</p>" : "") +
+            (g.note ? "<p>" + esc(g.note) + "</p>" : "") })));
+        return out;
+      },
+      Perks: () => C.stat.perks.map((p, i) => item({ id: "perk" + i, title: p.name, meta: "", html: "<h2>" + esc(p.name) + "</h2><p>" + esc(p.rule) + "</p>", text: p.name + " " + p.rule })),
+      Stats: () => C.stat.capacity.map((p, i) => item({ id: "cap" + i, title: p.name, meta: "", html: "<h2>" + esc(p.name) + "</h2><p>" + esc(p.value) + "</p>", text: p.name + " " + p.value }))
+    },
+    INV: {
+      "Services": () => C.inv.services.map((s, i) => item({ id: "svc" + i, group: s.line, title: s.name, meta: s.price,
+        html: "<h2>" + esc(s.name) + "</h2><div class=\"chips\">" + chip(s.line, "x") + "</div>" + kv([["Price", s.price], ["Includes", s.includes], ["Upsell", s.upsell], ["SOP", s.sop]]),
+        text: [s.name, s.price, s.line, s.includes, s.upsell, s.sop].join(" ") })),
+      "Add-ons": () => C.inv.addons.map((s, i) => item({ id: "add" + i, title: s.name, meta: s.price, html: "<h2>" + esc(s.name) + "</h2>" + kv([["Price", s.price], ["What it is", s.includes]]), text: [s.name, s.price, s.includes].join(" ") })),
+      "Care plans": () => C.inv.care.map((s, i) => item({ id: "care" + i, title: s.name, meta: s.price, html: "<h2>" + esc(s.name) + "</h2>" + kv([["Price", s.price], ["Includes", s.includes]]), text: [s.name, s.price, s.includes].join(" ") })),
+      "Tools & assets": () => C.inv.tools.map((s, i) => item({ id: "tool" + i, title: s.name, meta: "", html: "<h2>" + esc(s.name) + "</h2>" + kv([["Where", "<code>" + esc(s.where) + "</code>", true], ["Notes", s.notes]]), text: [s.name, s.where, s.notes].join(" ") }))
+    },
+    DATA: {
+      "Quests": () => C.quests.main.map((q, i) => item({ id: "mq" + i, group: "Main quest", title: (q.state === "done" ? "[x] " : q.state === "active" ? "[>] " : "[ ] ") + q.step, meta: q.state,
+        html: "<h2>" + esc(q.step) + "</h2><div class=\"chips\">" + chip(q.state) + "</div><p>" + esc(q.note || "") + "</p><p class=\"note\">This ladder is driven by synced revenue data — it updates automatically at the next resync, not by a checkbox.</p>", text: q.step + " " + q.state + " " + (q.note || "") })),
+      "Side Quests": () => C.quests.side.slice().sort((a, b) => a.owner.localeCompare(b.owner) || statusOrder(a.status) - statusOrder(b.status) || prio(a.priority) - prio(b.priority))
+        .map((t) => {
+          const i = C.quests.side.indexOf(t);
+          const id = "sq" + i;
+          const done = !!PROGRESS.done[id];
+          const note = PROGRESS.notes[id] || "";
+          return item({ id, group: t.owner, title: (done ? "[x] " : "[ ] ") + t.task, meta: (t.priority || "") + " · " + (t.status || ""),
+            html: "<h2>" + esc(t.task) + "</h2><div class=\"chips\">" + chip(t.status, (t.status || "").toLowerCase().replace(/\s/g, "")) + chip(t.priority, "x") + (done ? chip("checked off", "done") : "") + "</div>" +
+              kv([["Owner", t.owner], ["Due", t.due]]) + docLine(t.doc) +
+              "<button class=\"markbtn\" data-mark=\"" + id + "\">" + (done ? "Mark not done" : "Mark done ✓") + "</button>" +
+              "<p class=\"note\" style=\"margin-top:14px\">My note (saved in this browser only):</p>" +
+              "<textarea class=\"mynote\" data-note=\"" + id + "\" rows=\"3\" placeholder=\"progress, blockers, anything to remember…\">" + esc(note) + "</textarea>",
+            text: [t.task, t.owner, t.status, t.priority, t.due, t.doc].join(" ") });
+        }),
+      "Notes": () => C.notes.slice().sort((a, b) => b.date.localeCompare(a.date)).map((n, i) => item({ id: "note" + i, group: n.date, title: n.title, meta: "",
+        html: "<h2>" + esc(n.title) + "</h2><p class=\"note\">" + esc(n.date) + "</p>" + ul(n.bullets) + docLine(n.doc), text: [n.date, n.title, n.bullets.join(" "), n.doc].join(" ") }))
+    },
+    MAP: (function () {
+      const leadItem = (l, i, grp) => item({ id: "lead" + i, group: grp(l), title: l.lead, meta: l.status + " · " + (l.priority || "").split(" ")[0],
+        html: "<h2>" + esc(l.lead) + "</h2><div class=\"chips\">" + chip(l.status, "x") + chip(l.priority, "x") + (l.keep_exception ? chip("Keep exception", "done") : "") + "</div>" +
+          kv([["Handle", l.handle ? (l.handle.startsWith("(") ? l.handle : "@" + l.handle) : "—"], ["City", l.city || "—"], ["Type", l.type || "—"], ["Offer", l.offer || "—"], ["Next follow-up", l.followup || "—"],
+            ["DM attempts", l.dm_attempts], ["Amount", l.amount != null ? money(l.amount) : null], ["Replied?", l.replied != null ? yn(l.replied) : null], ["Keep exception?", l.keep_exception != null ? yn(l.keep_exception) : null], ["Gap / notes", l.notes]]) +
+          "<p class=\"note\">Source of truth: Notion Online Leads as of this sync — may now be the “IG Research Leads URLs” Google Sheet instead, see BESTIARY → The Moved Pipeline. First DMs and full notes stay there, not here.</p>",
+        text: [l.lead, l.handle, l.city, l.type, l.priority, l.status, l.offer, l.followup, l.notes].join(" ") });
+      const sorted = by => C.map.slice().sort((a, b) => (by(a) || "~").localeCompare(by(b) || "~") || prio(a.priority) - prio(b.priority) || (a.lead || "~").localeCompare(b.lead || "~"));
+      const stOrder = { "Paid": "0", "Replied": "1", "DMed": "2", "Warmed": "3", "To DM": "4", "To research": "5" };
+      return {
+        "By status": () => sorted(l => stOrder[l.status] || "9").map((l, i) => leadItem(l, i, x => x.status)),
+        "By city": () => sorted(l => l.city).map((l, i) => leadItem(l, i, x => x.city || "No city listed")),
+        "By type": () => sorted(l => l.type).map((l, i) => leadItem(l, i, x => x.type || "No type listed")),
+        "Clients": () => C.clients.map((c, i) => item({ id: "cl" + i, group: "Clients + promo builds", title: c.lead, meta: c.status,
+          html: "<h2>" + esc(c.lead) + "</h2><div class=\"chips\">" + chip(c.status, "x") + "</div>" + kv([["Handle", c.handle ? "@" + c.handle : "—"], ["City", c.city], ["Type", c.type], ["Value", c.value], ["Notes", c.notes]]),
+          text: [c.lead, c.handle, c.city, c.status, c.notes].join(" ") }))
+      };
+    })(),
+    BESTIARY: {
+      "Problems": () => C.bestiary.map((b, i) => item({ id: "b" + i, title: b.name, meta: b.date,
+        html: "<h2>" + esc(b.name) + "</h2><p class=\"note\">" + esc(b.date) + "</p>" + kv([["Symptom", b.symptom], ["Cause", b.cause], ["Fix", b.fix], ["Prevention", b.prevention]]),
+        text: [b.name, b.symptom, b.cause, b.fix, b.prevention, b.date].join(" ") }))
+    }
+  };
+
+  /* ---------- state + render ---------- */
+  const TABS = Object.keys(V);
+  const S = { tab: 0, sub: {}, sel: {}, q: "" };
+  const el = id => document.getElementById(id);
+  let current = [];
+
+  function subsOf(t) { return Object.keys(V[TABS[t]]); }
+  function subName() { const t = S.tab; return subsOf(t)[S.sub[t] || 0]; }
+  function key() { return TABS[S.tab] + "/" + subName(); }
+
+  function render() {
+    el("tabs").innerHTML = TABS.map((t, i) => "<button data-tab=\"" + i + "\" class=\"" + (i === S.tab ? "on" : "") + "\">" + t + "</button>").join("") +
+      "<span class=\"hint\">Q/E tabs · A/D sub-tabs · ↑/↓ select · / search</span>";
+    const subs = subsOf(S.tab);
+    el("subs").innerHTML = subs.map((s, i) => "<button data-sub=\"" + i + "\" class=\"" + (i === (S.sub[S.tab] || 0) ? "on" : "") + "\">" + s + "</button>").join("") +
+      "<label class=\"search\">SEARCH <input id=\"q\" type=\"search\" placeholder=\"filter this tab…\" value=\"" + esc(S.q) + "\" aria-label=\"Search this tab\"></label>";
+    const all = V[TABS[S.tab]][subName()]();
+    const q = S.q.trim().toLowerCase();
+    current = q ? all.filter(it => it.text.toLowerCase().includes(q)) : all;
+    if (!current.some(it => it.id === S.sel[key()])) S.sel[key()] = current.length ? current[0].id : null;
+    let html = "", g = null;
+    current.forEach(it => {
+      if (it.group && it.group !== g) { g = it.group; html += "<div class=\"grp\">" + esc(g) + "</div>"; }
+      html += "<button class=\"item" + (it.id === S.sel[key()] ? " sel" : "") + "\" data-id=\"" + esc(it.id) + "\" role=\"option\"><span class=\"t\">" + esc(it.title) + "</span><span class=\"m\">" + esc(it.meta || "") + "</span></button>";
+    });
+    el("list").innerHTML = html || "<div class=\"empty\">No entries match \"" + esc(S.q) + "\".</div>";
+    const sel = current.find(it => it.id === S.sel[key()]);
+    el("detail").innerHTML = sel ? sel.html : "<p class=\"note\">Nothing selected.</p>";
+    el("foot").innerHTML = "<span>LAST SYNC: " + esc(C.synced) + "</span><span>" + current.length + " / " + all.length + " entries</span><span>Source of truth: Notion + project docs · checkmarks/notes are yours, saved only in this browser</span><button class=\"resetbtn\" id=\"resetProgress\">clear my checkmarks</button>";
+    const qi = el("q");
+    qi.addEventListener("input", e => { S.q = e.target.value; const pos = e.target.selectionStart; render(); const n = el("q"); n.focus(); n.setSelectionRange(pos, pos); });
+    const s = el("list").querySelector(".item.sel"); if (s) s.scrollIntoView({ block: "nearest" });
+    const noteBox = el("detail").querySelector(".mynote");
+    if (noteBox) noteBox.addEventListener("change", e => setNote(e.target.dataset.note, e.target.value));
+    const resetBtn = el("resetProgress");
+    if (resetBtn) resetBtn.addEventListener("click", () => {
+      if (confirm("Clear every checkbox and note you've saved in this browser? This can't be undone.")) {
+        PROGRESS = { done: {}, notes: {} }; saveProgress(); renderXP(); render();
+      }
+    });
+    renderXP();
+  }
+
+  function setTab(i) { S.tab = (i + TABS.length) % TABS.length; S.q = ""; render(); }
+  function setSub(i) { const n = subsOf(S.tab).length; S.sub[S.tab] = (i + n) % n; S.q = ""; render(); }
+  function move(d) {
+    if (!current.length) return;
+    const i = current.findIndex(it => it.id === S.sel[key()]);
+    S.sel[key()] = current[Math.max(0, Math.min(current.length - 1, (i < 0 ? 0 : i + d)))].id;
+    const keep = document.activeElement && document.activeElement.id === "q";
+    render(); if (keep) el("q").focus();
+  }
+
+  document.addEventListener("click", e => {
+    const mk = e.target.closest("[data-mark]"); if (mk) { toggleDone(mk.dataset.mark); render(); return; }
+    const t = e.target.closest("[data-tab]"); if (t) return setTab(+t.dataset.tab);
+    const s = e.target.closest("[data-sub]"); if (s) return setSub(+s.dataset.sub);
+    const it = e.target.closest(".item"); if (it) { S.sel[key()] = it.dataset.id; render(); }
+  });
+  document.addEventListener("keydown", e => {
+    const typing = document.activeElement && (document.activeElement.id === "q" || document.activeElement.tagName === "TEXTAREA");
+    if (typing) { if (e.key === "Escape" && document.activeElement.id === "q") { S.q = ""; render(); el("q").blur(); } return; }
+    if (e.key === "ArrowDown") { e.preventDefault(); return move(1); }
+    if (e.key === "ArrowUp") { e.preventDefault(); return move(-1); }
+    const k = e.key.toLowerCase();
+    if (k === "q" || e.key === "ArrowLeft") return setTab(S.tab - 1);
+    if (k === "e" || e.key === "ArrowRight") return setTab(S.tab + 1);
+    if (k === "a") return setSub((S.sub[S.tab] || 0) - 1);
+    if (k === "d") return setSub((S.sub[S.tab] || 0) + 1);
+    if (e.key >= "1" && e.key <= String(TABS.length)) return setTab(+e.key - 1);
+    if (e.key === "/") { e.preventDefault(); el("q").focus(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
