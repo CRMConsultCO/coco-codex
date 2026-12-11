@@ -3532,6 +3532,114 @@ const QUESTS = {
  "level_step_after": 1300
 };
 /* =================== END QUEST RULES ====================== */
+/* =================== OPS: IN-HOUSE SYSTEMS (added 12/11) ===================
+   Public page: no lead names, client details or revenue here. Tool costs are
+   estimates from each vendor's pricing page on 12/11; check before buying. */
+const OPS = {
+ "goal": "Run COCO Systems on tools we own or that cost little, so the business keeps working when money is low and Google Workspace is off.",
+ "routines": [
+  { "name": "Friday wrap", "when": "Fridays, late afternoon",
+    "pulls": ["DMs and follow-ups sent this week (QUEST > This week)", "Replies that came in", "Money collected this week", "Open quotes and who is waiting on whom"],
+    "output": "A short message: what moved, what's stuck, and the top 3 moves for Monday.",
+    "how": "Set up as a Claude routine in the main chat. It reads the QUEST log and your notes; it never sends anything to leads.",
+    "fallback": "Open QUEST > This week, read the numbers, and write the top 3 for Monday on a sticky note." },
+  { "name": "Month-end backup", "when": "Last Friday of each month",
+    "pulls": ["Leads board export (CSV)", "Client build folders", "Templates and handoff docs"],
+    "output": "One dated folder in a private GitHub repo plus a copy on your laptop.",
+    "how": "Claude can commit the CSVs and Markdown files to the private repo when you ask.",
+    "fallback": "Export the CSV by hand and drop it in a dated folder on the laptop and an external drive." }
+ ],
+ "channels": [
+  { "name": "Sales", "for": "Finding leads, first DMs, follow-ups, quotes, payment links.",
+    "rules": ["One thread per batch of leads, not per lead", "Drafts only; you send every DM yourself", "Quotes and payment links wait for your yes", "Results feed the QUEST numbers"] },
+  { "name": "Client builds", "for": "Paid work from intake to handoff.",
+    "rules": ["One thread per client job", "Runs the Quick Page kit checklist", "Files live in the client's own accounts, not yours", "Ends with the handoff doc and the client's sign-off"] }
+ ],
+ "kit": {
+  "intake": [
+   "Business name and what you sell, in one sentence",
+   "Who the page is for and what you want them to do (book, buy, DM, show up)",
+   "Links to keep: shop, booking, socials, events",
+   "Logo, colors, and 3 to 6 photos you own the rights to",
+   "Domain: do you have one, and who has the login",
+   "Deadline or event date the page has to be live for",
+   "Who approves the page and how they want to give feedback",
+   "Anything private that must stay off the page"
+  ],
+  "build": [
+   "Intake answers saved in the client's folder",
+   "Page built on the client's own Cloudflare Pages or GitHub Pages account",
+   "Links tested on a phone and a laptop",
+   "Images compressed and given alt text",
+   "Domain or subdomain connected and HTTPS on",
+   "Client preview sent; changes made in one round",
+   "Final check: no test text, no broken links, page loads fast"
+  ],
+  "handoff": [
+   "Where the page lives and which account owns it",
+   "How to change a link or swap a photo, in plain steps",
+   "Logins stay with the client; nothing kept by COCO Systems",
+   "What maintenance covers, if they choose it",
+   "Who to contact and how fast to expect a reply"
+  ]
+ },
+ "plugin_jobs": [
+  { "name": "Deposit reminders", "skill": "small-business:invoice-chase",
+    "does": "Drafts polite reminders for deposits and invoices that are past due.",
+    "input": "A short list of who owes what and since when (CSV or a pasted list).",
+    "rule": "Drafts only. Each reminder waits for your yes before it goes out.",
+    "fallback": "Copy the reminder template from the handoff folder and send it yourself." },
+  { "name": "Cash forecast", "skill": "small-business:cash-flow-snapshot",
+    "does": "A short forecast of money in and out for the next few weeks.",
+    "input": "Opening balance, money expected in with dates, and bills due with dates.",
+    "rule": "Works from a file since no accounting app is connected; it can't check what it isn't given.",
+    "fallback": "A two-column list on paper: in and out by week." }
+ ],
+ "off_google": [
+  { "area": "Step 0: save what's in Workspace", "now": "Email, Drive, Sheets and Calendar sit in a suspended Workspace account.",
+    "move": "Export everything (Google Takeout, or the Admin console data export) into a dated folder on the laptop.",
+    "cost": "Free", "fallback": "Forward the few emails and files you need most to an address you control.",
+    "why": "Google's help page says subscriptions suspended for more than 60 days might be cancelled, and the data with them.", "phase": "Now" },
+  { "area": "Domain and DNS", "now": "crmconsultco.com registered at Squarespace.",
+    "move": "Point DNS to Cloudflare (registrar can stay where it is). Copy every record before switching.",
+    "cost": "Free plan", "fallback": "Switch nameservers back at Squarespace; old records are in the backup.",
+    "why": "Email routing, sites and forms all hang off DNS, so it comes first.", "phase": "Now" },
+  { "area": "Email in", "now": "Workspace mailbox (suspended).",
+    "move": "Cloudflare Email Routing forwards your domain address to an inbox you already use.",
+    "cost": "Free (receive and forward only)", "fallback": "Put a personal address on the site until routing works.",
+    "why": "Mail to your domain keeps arriving even with no paid mailbox.", "phase": "Now" },
+  { "area": "Email out", "now": "Workspace mailbox (suspended).",
+    "move": "Proton Mail Plus (you already use Proton Pass) or Zoho Mail's free plan, sending as your domain.",
+    "cost": "Estimate: Proton about $4 to $5 a month; Zoho free for up to 5 users (web and app only)",
+    "fallback": "Reply from the forwarded inbox and say so in your signature.", "why": "Sending as your own domain looks professional to clients.", "phase": "When money comes in" },
+  { "area": "Files and templates", "now": "Google Drive.",
+    "move": "Text, templates and handoff docs as Markdown in a private GitHub repo; big files (photos, video) in Cloudflare R2; a copy on the laptop.",
+    "cost": "Free (R2 free tier covers 10 GB)", "fallback": "External drive copy made at month-end backup.",
+    "why": "Plain files open anywhere and move to any tool later.", "phase": "Now" },
+  { "area": "Leads and CRM", "now": "Notion Online Leads and a Google Sheet of research leads.",
+    "move": "Notion stays the source of truth; export the Sheet to CSV and keep monthly CSV copies in the private repo. A Cloudflare D1 table later if Notion gets tight.",
+    "cost": "Free (Notion free plan; D1 free tier)", "fallback": "The latest CSV opens in any spreadsheet app.",
+    "why": "One board to work from, with a copy you own.", "phase": "Now" },
+  { "area": "Forms and intake", "now": "Google Forms.",
+    "move": "A free form tool such as Jotform for now; later a form on your own site that saves to Cloudflare.",
+    "cost": "Free tier (check current limits)", "fallback": "Intake questions sent as a DM or email and pasted into the client folder.",
+    "why": "Intake is the first step of every Quick Page job.", "phase": "Now" },
+  { "area": "Calendar and booking", "now": "Google Calendar.",
+    "move": "Proton Calendar if you take Proton Mail; a free booking page for client calls.",
+    "cost": "Included with Proton; booking page free tier (check current plan)", "fallback": "Offer two times by DM and add them to your phone calendar.",
+    "why": "Clients book without a Google account on your side.", "phase": "When money comes in" },
+  { "area": "Notes and docs", "now": "Google Docs.",
+    "move": "Claude Docs and Notion for shared docs; Markdown notes on the laptop for your own thinking.",
+    "cost": "Free", "fallback": "Markdown files in the private repo.", "why": "Your notes stay readable without any one app.", "phase": "Now" },
+  { "area": "Sites", "now": "GitHub Pages; Cloudflare Pages planned.",
+    "move": "Keep client and COCO sites on GitHub Pages or Cloudflare Pages, in accounts the owner controls.",
+    "cost": "Free", "fallback": "Either host can serve the same files.", "why": "Already off Google.", "phase": "Done" },
+  { "area": "Payments", "now": "Venmo business, PayPal, Stripe, Zelle.",
+    "move": "No change; none of these depend on Google.",
+    "cost": "Per-transaction fees only", "fallback": "Any one of the four covers a payment if another is down.", "why": "Already off Google.", "phase": "Done" }
+ ]
+};
+/* =================== END OPS ====================== */
 </script>
 <style>
   :root {
@@ -3585,6 +3693,7 @@ const QUESTS = {
 
   .detail { overflow-y: auto; padding: 16px 22px 28px; }
   .detail h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: 0.04em; color: var(--g2); }
+  .detail h3 { margin: 12px 0 4px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--g2); }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
   .chip { border: 1px solid var(--g); padding: 0 6px; font-size: 12px; }
   .chip.done { border-color: var(--g); color: var(--g); }
@@ -3875,7 +3984,37 @@ const QUESTS = {
       "Problems": () => C.bestiary.map((b, i) => item({ id: "b" + i, title: b.name, meta: b.date,
         html: "<h2>" + esc(b.name) + "</h2><p class=\"note\">" + esc(b.date) + "</p>" + kv([["Symptom", b.symptom], ["Cause", b.cause], ["Fix", b.fix], ["Prevention", b.prevention]]),
         text: [b.name, b.symptom, b.cause, b.fix, b.prevention, b.date].join(" ") }))
+    },
+    OPS: {
+      "Plan": () => {
+        const order = { "Now": 0, "When money comes in": 1, "Done": 2 };
+        const rows = OPS.off_google.slice().sort((a, b) => order[a.phase] - order[b.phase]);
+        const out = [item({ id: "opsgoal", group: "Goal", title: "Off Google, on tools we own", meta: rows.filter(r => r.phase === "Now").length + " moves now",
+          html: "<h2>In-house systems</h2><p>" + esc(OPS.goal) + "</p>" +
+            kv(["Now", "When money comes in", "Done"].map(p => [p, rows.filter(r => r.phase === p).map(r => r.area).join(", ")])) +
+            "<p class=\"note\">Costs are estimates from each vendor's pricing page on 12/11; check before you buy. Account sign-ups and DNS changes are yours to do.</p>",
+          text: "goal off google in-house plan" })];
+        rows.forEach((r, i) => out.push(item({ id: "og" + i, group: r.phase, title: r.area, meta: r.cost,
+          html: "<h2>" + esc(r.area) + "</h2><div class=\"chips\">" + chip(r.phase, r.phase === "Done" ? "done" : "active") + "</div>" +
+            kv([["Now", r.now], ["Move to", r.move], ["Cost", r.cost], ["Why", r.why], ["Manual fallback", r.fallback]]),
+          text: [r.area, r.now, r.move, r.cost, r.why, r.fallback, r.phase].join(" ") })));
+        return out;
+      },
+      "Routines": () => OPS.routines.map((r, i) => item({ id: "rt" + i, group: "Routines", title: r.name, meta: r.when,
+        html: "<h2>" + esc(r.name) + "</h2><p class=\"note\">" + esc(r.when) + "</p><h3>Pulls</h3>" + ul(r.pulls) +
+          kv([["Output", r.output], ["How", r.how], ["Manual fallback", r.fallback]]),
+        text: [r.name, r.when, r.output, r.how].concat(r.pulls).join(" ") })),
+      "Channels": () => OPS.channels.map((c, i) => item({ id: "ch" + i, group: "Channels", title: c.name, meta: "",
+        html: "<h2>" + esc(c.name) + " channel</h2><p>" + esc(c.for) + "</p><h3>Rules</h3>" + ul(c.rules),
+        text: [c.name, c.for].concat(c.rules).join(" ") })),
+      "Quick Page kit": () => [["intake", "Intake questions"], ["build", "Build checklist"], ["handoff", "Handoff doc"]].map(([k, t]) => item({ id: "kit" + k, group: "Quick Page kit", title: t, meta: OPS.kit[k].length + " items",
+        html: "<h2>" + esc(t) + "</h2>" + ul(OPS.kit[k]) + "<p class=\"note\">Price and scope: INV tab. Copy this list into each client's folder.</p>",
+        text: [t].concat(OPS.kit[k]).join(" ") })),
+      "Plugin jobs": () => OPS.plugin_jobs.map((p, i) => item({ id: "pj" + i, group: "Small Business plugin", title: p.name, meta: p.skill,
+        html: "<h2>" + esc(p.name) + "</h2>" + kv([["Skill", "<code>" + esc(p.skill) + "</code>", true], ["Does", p.does], ["Needs", p.input], ["Rule", p.rule], ["Manual fallback", p.fallback]]),
+        text: [p.name, p.skill, p.does, p.input, p.rule].join(" ") }))
     }
+
   };
 
   /* ---------- state + render ---------- */
