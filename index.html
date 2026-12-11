@@ -7,6 +7,9 @@
   4) Replace this file. Progress checkmarks and notes live in the browser (localStorage), keyed by quest id, and survive a resync automatically since they are separate from CODEX.
   5) Notion + project docs stay the source of truth for CODEX data; this file is a viewer. The checkmarks/notes below are Coco's own personal tracking layer and are never read back into Notion or the project docs.
   v1 change (2026-11-30): added persistent checkboxes + notes on Side Quests, and a quest-completion XP/Level readout alongside the original revenue XP bar.
+  q1 change (2026-12-11): added the QUEST tab (daily + weekly quests, XP per action, level ladder, log). One header bar now shows LEVEL from total XP plus $ toward the next goal.
+  Quest rules live in the separate `const QUESTS = {...}` block right after the data block. A sync must NOT replace it.
+  Quest numbers save in this browser (localStorage "cocoCodexQuestLog"). QUEST > Log > Export downloads xp-log.json; commit it to the repo and the live page loads it, so the level shows on any device. Counts only, never lead names.
 -->
 <html lang="en">
 <head>
@@ -3493,6 +3496,42 @@ const CODEX = {
  ]
 };
 /* =================== END DATA BLOCK (UI code below) ====================== */
+/* ===================== QUEST RULES (edit by hand; a sync must NOT replace this block) ===================== */
+const QUESTS = {
+ "version": "q1",
+ "xp": {
+  "follows":   { "label": "Follows",                 "each": 1,  "hint": "Followed a new lead" },
+  "warmups":   { "label": "Warm-ups",                "each": 3,  "hint": "Liked 2 posts + left 1 comment" },
+  "asks":      { "label": "Asks (DMs + follow-ups)", "each": 5,  "hint": "First DMs and follow-up DMs sent" },
+  "replies":   { "label": "Replies",                 "each": 15, "hint": "Leads who wrote back" },
+  "quotes":    { "label": "Quotes / payment links",  "each": 25, "hint": "Price or payment link sent" },
+  "payments":  { "label": "Payments received",       "each": 50, "hint": "Each payment that landed" },
+  "dollars":   { "label": "$ collected",             "each": 1,  "hint": "1 XP per dollar" },
+  "delivered": { "label": "Jobs delivered",          "each": 40, "hint": "Delivered + handoff checklist done" }
+ },
+ "side_quest_xp": 15,
+ "daily": {
+  "bonus": 20,
+  "goals": [
+   { "key": "asks", "min": 10, "label": "10 asks (stay under 20 DMs a day)" },
+   { "key": "warmups", "min": 5, "label": "5 warm-ups" },
+   { "key": "logged", "min": 1, "label": "Leads board updated today" }
+  ]
+ },
+ "weekly": {
+  "bonus": 100,
+  "goals": [
+   { "key": "asks", "min": 50, "label": "50 asks" },
+   { "key": "replies", "min": 3, "label": "3 replies" },
+   { "key": "quotes", "min": 1, "label": "1 quote sent" },
+   { "key": "dollars", "min": 250, "label": "$250 collected" },
+   { "key": "decision", "min": 1, "label": "1 open decision cleared (DATA > Side Quests)" }
+  ]
+ },
+ "levels": [0, 100, 250, 500, 850, 1300, 1900, 2600, 3500, 4600],
+ "level_step_after": 1300
+};
+/* =================== END QUEST RULES ====================== */
 </script>
 <style>
   :root {
@@ -3567,7 +3606,10 @@ const CODEX = {
   footer .resetbtn { margin-left: auto; color: var(--dim); text-decoration: underline; text-decoration-style: dotted; }
   footer .resetbtn:hover { color: var(--red); }
 
-  header .xp#qxp { min-width: 180px; }
+  .qin { width: 90px; background: #031006; border: 1px solid var(--line); color: var(--g); font: inherit; padding: 4px 8px; outline: none; }
+  .qin:focus { border-color: var(--g); }
+  ul.qgoals { list-style: none; margin-left: 0 !important; }
+  input[type=checkbox] { accent-color: var(--g); }
   .markbtn { display: inline-block; margin: 4px 0 2px; padding: 4px 12px; border: 1px solid var(--g); color: var(--g); }
   .markbtn:hover { background: var(--g); color: var(--bg); }
   .chip.done { border-color: var(--g); color: var(--g); background: rgba(54,240,117,0.1); }
@@ -3588,9 +3630,8 @@ const CODEX = {
 </head>
 <body>
 <header>
-  <div class="brand">COCO.SYS // CODEX<small>v1 · interactive</small></div>
+  <div class="brand">COCO.SYS // CODEX<small>v1 · quests q1</small></div>
   <div class="xp" id="xp"></div>
-  <div class="xp" id="qxp"></div>
 </header>
 <nav class="tabs" id="tabs"></nav>
 <nav class="subs" id="subs"></nav>
@@ -3632,27 +3673,130 @@ const CODEX = {
 
   const sideIds = () => C.quests.side.map((t, i) => "sq" + i);
   const sideDoneCount = () => sideIds().filter(id => PROGRESS.done[id]).length;
-  const questLevel = () => 1 + Math.floor(sideDoneCount() / 3);
-  const questPct = () => { const total = sideIds().length || 1; return Math.max(2, Math.min(100, (sideDoneCount() / total) * 100)); };
 
-  /* ---------- revenue / XP ---------- */
+  /* ---------- q1: daily/weekly quest log + XP + level (counts only, no client data) ---------- */
+  const Q = QUESTS;
+  const LOG_KEY = "cocoCodexQuestLog";
+  const LOG_FIELDS = Object.keys(Q.xp);
+  const pad = n => String(n).padStart(2, "0");
+  const dayKey = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const parseDay = k => { const p = k.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+  const weekStart = k => { const d = parseDay(k); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d); };
+  const todayKey = () => dayKey(new Date());
+  function loadLog() {
+    try { const raw = localStorage.getItem(LOG_KEY); const p = raw ? JSON.parse(raw) : {}; return { days: p.days || {}, weeks: p.weeks || {} }; }
+    catch (e) { return { days: {}, weeks: {} }; }
+  }
+  let LOG = loadLog();
+  let REPO_LOG = { days: {}, weeks: {} };
+  function saveLog() { try { localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); } catch (e) { /* per-browser only */ } }
+  const merged = () => ({ days: Object.assign({}, REPO_LOG.days, LOG.days), weeks: Object.assign({}, REPO_LOG.weeks, LOG.weeks) });
+  const dayOf = k => merged().days[k] || {};
+  const num = v => Math.max(0, Number(v) || 0);
+  const dayActionXP = d => LOG_FIELDS.reduce((s, f) => s + num(d[f]) * Q.xp[f].each, 0);
+  const dailyCleared = d => Q.daily.goals.every(g => num(d[g.key]) >= g.min);
+  const dayXP = d => dayActionXP(d) + (dailyCleared(d) ? Q.daily.bonus : 0);
+  function weekTotals(wk) {
+    const t = {}; LOG_FIELDS.forEach(f => t[f] = 0);
+    const m = merged();
+    Object.keys(m.days).filter(k => weekStart(k) === wk).forEach(k => LOG_FIELDS.forEach(f => t[f] += num(m.days[k][f])));
+    t.decision = (m.weeks[wk] && m.weeks[wk].decision) ? 1 : 0;
+    return t;
+  }
+  const weeklyCleared = wk => { const t = weekTotals(wk); return Q.weekly.goals.every(g => num(t[g.key]) >= g.min); };
+  function totalXP() {
+    const m = merged();
+    const days = Object.keys(m.days).reduce((s, k) => s + dayXP(m.days[k]), 0);
+    const wks = new Set(Object.keys(m.days).map(weekStart).concat(Object.keys(m.weeks)));
+    let bonus = 0; wks.forEach(wk => { if (weeklyCleared(wk)) bonus += Q.weekly.bonus; });
+    return days + bonus + sideDoneCount() * Q.side_quest_xp;
+  }
+  const levelStart = n => n <= Q.levels.length ? Q.levels[n - 1] : Q.levels[Q.levels.length - 1] + (n - Q.levels.length) * Q.level_step_after;
+  function levelOf(xp) { let n = 1; while (levelStart(n + 1) <= xp) n++; return n; }
+  function streak() {
+    const d = new Date(); if (!dailyCleared(dayOf(dayKey(d)))) d.setDate(d.getDate() - 1);
+    let n = 0; while (dailyCleared(dayOf(dayKey(d)))) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function setDayField(k, f, v) {
+    const base = Object.assign({}, dayOf(k), LOG.days[k] || {});
+    base[f] = num(v); LOG.days[k] = base; saveLog();
+  }
+  function setWeekDecision(wk, on) { LOG.weeks[wk] = Object.assign({}, LOG.weeks[wk], { decision: !!on }); saveLog(); }
+  function exportLog() {
+    const blob = new Blob([JSON.stringify(merged(), null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "xp-log.json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  /* ---------- header: one level bar + revenue goal ---------- */
   const rev = C.stat.revenue;
   const nextGoal = rev.goals.find(g => g.target && g.target > rev.collected && g.state !== "done") || rev.goals[rev.goals.length - 1];
   const pct = t => Math.max(0.5, Math.min(100, (rev.collected / t) * 100));
   function renderXP() {
+    const xp = totalXP(), lv = levelOf(xp), a = levelStart(lv), b = levelStart(lv + 1);
+    const w = Math.max(1, Math.min(100, ((xp - a) / (b - a)) * 100));
     document.getElementById("xp").innerHTML =
-      "<span class=\"lbl\">XP " + money(rev.collected) + "</span><div class=\"bar\" title=\"Revenue toward the next goal\"><i style=\"width:" + pct(nextGoal.target) + "%\"></i></div>" +
-      "<span class=\"lbl\">NEXT: " + esc(nextGoal.name) + " · " + money(nextGoal.target) + "</span>";
-    document.getElementById("qxp").innerHTML =
-      "<span class=\"lbl\">QUESTS " + sideDoneCount() + "/" + sideIds().length + "</span><div class=\"bar\" title=\"Side quests you've personally checked off\"><i style=\"width:" + questPct() + "%\"></i></div>" +
-      "<span class=\"lbl\">LEVEL " + questLevel() + "</span>";
+      "<span class=\"lbl\">LV " + lv + "</span><div class=\"bar\" title=\"XP toward the next level\"><i style=\"width:" + w + "%\"></i></div>" +
+      "<span class=\"lbl\">" + xp.toLocaleString("en-US") + " / " + b.toLocaleString("en-US") + " XP · " + money(rev.collected) + " of " + money(nextGoal.target) + "</span>";
   }
   renderXP();
+  if (location.protocol.startsWith("http")) {
+    fetch("xp-log.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
+      if (j) { REPO_LOG = { days: j.days || {}, weeks: j.weeks || {} }; renderXP(); if (typeof render === "function") render(); }
+    }).catch(() => {});
+  }
 
   /* ---------- view builders: each returns [{id, group, title, meta, html, text}] ---------- */
   const item = (o) => Object.assign({ text: [o.title, o.meta, o.group].join(" ") }, o);
 
   const V = {
+    QUEST: {
+      "Today": () => {
+        const k = todayKey(), d = dayOf(k), wk = weekStart(k);
+        const field = f => "<tr><td>" + esc(Q.xp[f].label) + "<br><span class=\"note\">" + esc(Q.xp[f].hint) + " · " + Q.xp[f].each + " XP each</span></td><td><input class=\"qin\" type=\"number\" min=\"0\" inputmode=\"numeric\" data-day=\"" + k + "\" data-field=\"" + f + "\" value=\"" + (d[f] ? num(d[f]) : "") + "\" placeholder=\"0\"></td></tr>";
+        const goals = Q.daily.goals.map(g => {
+          const ok = num(d[g.key]) >= g.min;
+          return "<li>" + (ok ? "[x] " : "[ ] ") + esc(g.label) + (g.key === "logged" ? "" : " <span class=\"note\">(" + num(d[g.key]) + "/" + g.min + ")</span>") + "</li>";
+        }).join("");
+        return [item({ id: "today", group: "Daily quest", title: "Today · " + k, meta: dayXP(d) + " XP",
+          html: "<h2>Daily quest · " + esc(k) + "</h2><div class=\"chips\">" + (dailyCleared(d) ? chip("cleared +" + Q.daily.bonus + " XP", "done") : chip("in progress", "active")) + chip("streak " + streak() + "d", "x") + "</div>" +
+            "<ul class=\"qgoals\">" + goals + "</ul>" +
+            "<table class=\"kv\">" + LOG_FIELDS.map(field).join("") +
+            "<tr><td>Leads board updated today<br><span class=\"note\">Notion Online Leads matches what you sent</span></td><td><label><input type=\"checkbox\" class=\"qchk\" data-day=\"" + k + "\" data-field=\"logged\"" + (num(d.logged) ? " checked" : "") + "> done</label></td></tr></table>" +
+            "<p class=\"note qsum\">Today: " + dayXP(d) + " XP. This week: " + weekTotals(wk).asks + " asks so far. Numbers save in this browser; use QUEST > Log > Export to keep them in the repo.</p>",
+          text: "today daily quest " + k })];
+      },
+      "This week": () => {
+        const wk = weekStart(todayKey()), t = weekTotals(wk);
+        const goals = Q.weekly.goals.map(g => "<li>" + (num(t[g.key]) >= g.min ? "[x] " : "[ ] ") + esc(g.label) + (g.key === "decision" ? "" : " <span class=\"note\">(" + (g.key === "dollars" ? money(num(t[g.key])) : num(t[g.key])) + "/" + (g.key === "dollars" ? money(g.min) : g.min) + ")</span>") + "</li>").join("");
+        return [item({ id: "week", group: "Weekly quest", title: "Week of " + wk, meta: weeklyCleared(wk) ? "cleared" : "open",
+          html: "<h2>Weekly quest · week of " + esc(wk) + "</h2><div class=\"chips\">" + (weeklyCleared(wk) ? chip("cleared +" + Q.weekly.bonus + " XP", "done") : chip("in progress", "active")) + "</div>" +
+            "<ul class=\"qgoals\">" + goals + "</ul>" +
+            "<p><label><input type=\"checkbox\" class=\"qwk\" data-week=\"" + wk + "\"" + (t.decision ? " checked" : "") + "> I cleared an open decision this week</label></p>" +
+            "<p class=\"note\">$250 a week keeps the $1,000 month on track. Weeks run Monday to Sunday.</p>",
+          text: "week weekly quest " + wk })];
+      },
+      "Levels": () => {
+        const xp = totalXP(), lv = levelOf(xp);
+        const rows = []; for (let n = 1; n <= Math.max(10, lv + 2); n++) rows.push([(n === lv ? "> " : "") + "Level " + n, levelStart(n).toLocaleString("en-US") + " XP"]);
+        return [
+          item({ id: "lvls", group: "Levels", title: "Level ladder", meta: "LV " + lv, html: "<h2>Level " + lv + " · " + xp.toLocaleString("en-US") + " XP</h2>" + kv(rows), text: "levels ladder" }),
+          item({ id: "xprules", group: "Levels", title: "XP per action", meta: "",
+            html: "<h2>XP per action</h2>" + kv(LOG_FIELDS.map(f => [Q.xp[f].label, Q.xp[f].each + " XP"]).concat([["Side quest checked off", Q.side_quest_xp + " XP"], ["Daily quest cleared", "+" + Q.daily.bonus + " XP"], ["Weekly quest cleared", "+" + Q.weekly.bonus + " XP"]])) +
+              "<p class=\"note\">A full daily quest is about 85 XP. A $100 sale is 150 XP. Rules live in the QUESTS block of index.html.</p>", text: "xp rules per action" })
+        ];
+      },
+      "Log": () => {
+        const m = merged(), keys = Object.keys(m.days).sort().reverse();
+        const out = [item({ id: "export", group: "Keep it", title: "Export log for the repo", meta: "",
+          html: "<h2>Export log</h2><p>Download your numbers as xp-log.json and commit it to the coco-codex repo. The live page loads that file, so your level shows on any device.</p><button class=\"markbtn\" id=\"qexport\">Export xp-log.json</button>",
+          text: "export log repo" })];
+        keys.forEach(k => out.push(item({ id: "log" + k, group: weekStart(k), title: k, meta: dayXP(m.days[k]) + " XP" + (dailyCleared(m.days[k]) ? " · cleared" : ""),
+          html: "<h2>" + esc(k) + "</h2>" + kv(LOG_FIELDS.map(f => [Q.xp[f].label, num(m.days[k][f])]).concat([["Board updated", yn(!!num(m.days[k].logged))], ["XP", dayXP(m.days[k])]])), text: "log " + k })));
+        return out;
+      }
+    },
     STAT: {
       Status: () => {
         const o = C.stat.outreach, side = C.quests.side;
@@ -3762,21 +3906,33 @@ const CODEX = {
     el("list").innerHTML = html || "<div class=\"empty\">No entries match \"" + esc(S.q) + "\".</div>";
     const sel = current.find(it => it.id === S.sel[key()]);
     el("detail").innerHTML = sel ? sel.html : "<p class=\"note\">Nothing selected.</p>";
-    el("foot").innerHTML = "<span>LAST SYNC: " + esc(C.synced) + "</span><span>" + current.length + " / " + all.length + " entries</span><span>Source of truth: Notion + project docs · checkmarks/notes are yours, saved only in this browser</span><button class=\"resetbtn\" id=\"resetProgress\">clear my checkmarks</button>";
+    el("foot").innerHTML = "<span>LAST SYNC: " + esc(C.synced) + "</span><span>" + current.length + " / " + all.length + " entries</span><span>Data: Notion + project docs at last sync · quest numbers, checkmarks and notes save in this browser (QUEST > Log > Export to keep them)</span><button class=\"resetbtn\" id=\"resetProgress\">clear my checkmarks</button>";
     const qi = el("q");
     qi.addEventListener("input", e => { S.q = e.target.value; const pos = e.target.selectionStart; render(); const n = el("q"); n.focus(); n.setSelectionRange(pos, pos); });
     const s = el("list").querySelector(".item.sel"); if (s) s.scrollIntoView({ block: "nearest" });
     const noteBox = el("detail").querySelector(".mynote");
     if (noteBox) noteBox.addEventListener("change", e => setNote(e.target.dataset.note, e.target.value));
+    el("detail").querySelectorAll(".qin").forEach(inp => inp.addEventListener("input", e => { setDayField(e.target.dataset.day, e.target.dataset.field, e.target.value); refreshQuest(); }));
+    el("detail").querySelectorAll(".qchk").forEach(c => c.addEventListener("change", e => { setDayField(e.target.dataset.day, e.target.dataset.field, e.target.checked ? 1 : 0); refreshQuest(); }));
+    el("detail").querySelectorAll(".qwk").forEach(c => c.addEventListener("change", e => { setWeekDecision(e.target.dataset.week, e.target.checked); render(); }));
+    const ex = el("qexport"); if (ex) ex.addEventListener("click", exportLog);
     const resetBtn = el("resetProgress");
     if (resetBtn) resetBtn.addEventListener("click", () => {
-      if (confirm("Clear every checkbox and note you've saved in this browser? This can't be undone.")) {
-        PROGRESS = { done: {}, notes: {} }; saveProgress(); renderXP(); render();
+      if (confirm("Clear every checkbox, note and quest number you've saved in this browser? This can't be undone.")) {
+        PROGRESS = { done: {}, notes: {} }; saveProgress(); LOG = { days: {}, weeks: {} }; saveLog(); renderXP(); render();
       }
     });
     renderXP();
   }
 
+  function refreshQuest() {
+    renderXP();
+    const fresh = V[TABS[S.tab]][subName()]().find(it => it.id === S.sel[key()]);
+    if (!fresh) return;
+    const tmp = document.createElement("div"); tmp.innerHTML = fresh.html;
+    [".chips", ".qgoals", ".qsum"].forEach(sel => { const a = el("detail").querySelector(sel), b = tmp.querySelector(sel); if (a && b) a.innerHTML = b.innerHTML; });
+    const li = el("list").querySelector(".item.sel .m"); if (li) li.textContent = fresh.meta || "";
+  }
   function setTab(i) { S.tab = (i + TABS.length) % TABS.length; S.q = ""; render(); }
   function setSub(i) { const n = subsOf(S.tab).length; S.sub[S.tab] = (i + n) % n; S.q = ""; render(); }
   function move(d) {
@@ -3794,7 +3950,7 @@ const CODEX = {
     const it = e.target.closest(".item"); if (it) { S.sel[key()] = it.dataset.id; render(); }
   });
   document.addEventListener("keydown", e => {
-    const typing = document.activeElement && (document.activeElement.id === "q" || document.activeElement.tagName === "TEXTAREA");
+    const typing = document.activeElement && (document.activeElement.id === "q" || document.activeElement.tagName === "TEXTAREA" || document.activeElement.tagName === "INPUT");
     if (typing) { if (e.key === "Escape" && document.activeElement.id === "q") { S.q = ""; render(); el("q").blur(); } return; }
     if (e.key === "ArrowDown") { e.preventDefault(); return move(1); }
     if (e.key === "ArrowUp") { e.preventDefault(); return move(-1); }
