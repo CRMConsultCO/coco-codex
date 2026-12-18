@@ -9,7 +9,11 @@
   v1 change (2026-11-30): added persistent checkboxes + notes on Side Quests, and a quest-completion XP/Level readout alongside the original revenue XP bar.
   q1 change (2026-12-11): added the QUEST tab (daily + weekly quests, XP per action, level ladder, log). One header bar now shows LEVEL from total XP plus $ toward the next goal.
   Quest rules live in the separate `const QUESTS = {...}` block right after the data block. A sync must NOT replace it.
-  Quest numbers save in this browser (localStorage "cocoCodexQuestLog"). QUEST > Log > Export downloads xp-log.json; commit it to the repo and the live page loads it, so the level shows on any device. Counts only, never lead names.
+  Quest numbers save in this browser (localStorage "cocoCodexQuestLog"). QUEST > Log > Export downloads xp-log.json; commit it to the repo and the live page loads it, so the level shows on any device.
+  t1 change (2026-12-17): the Codex is the working tracker. MAP leads are editable (status, DMs, follow-up, payments, notes), new leads are added here,
+  and MAP > Due lists who to work today. Lead edits save in localStorage "cocoCodexLeads" and ride along in xp-log.json (key "leads"), so they include
+  lead names; the repo is public (Coco's call 12/17, to revisit later). Notion is an optional backup, not required. Workflows (the old OPS tab) moved
+  to the Manifesto: https://crmconsultco.github.io/coco-manifesto/ . A sync must not drop the lead-tracker code or LEADS_KEY.
 -->
 <html lang="en">
 <head>
@@ -457,17 +461,17 @@ const CODEX = {
    {
     "name": "Codex (this file)",
     "where": "https://crmconsultco.github.io/coco-codex/",
-    "notes": "Resynced 11/30 from live Notion + project docs; OPS added 12/11; Duet setup added 12/17. Quests save progress in this browser."
+    "notes": "The tracker: leads (MAP, with a Due list), quests, XP, and money. Leads became editable 12/17; workflows moved to the Manifesto. Progress saves in this browser; QUEST > Log > Export keeps it."
    },
    {
     "name": "Client Scoping Manifesto (new, 11/30)",
     "where": "https://crmconsultco.github.io/coco-manifesto/",
-    "notes": "Interactive scoping wizard: Intake \u2192 Tiering \u2192 Scope Sheet \u2192 Escalation \u2192 Handoff. Open it for any new lead that's about to become a real quote. GUIDE \u2192 Claude + Duet added 12/17."
+    "notes": "Interactive scoping wizard: Intake \u2192 Tiering \u2192 Scope Sheet \u2192 Escalation \u2192 Handoff. Open it for any new lead that's about to become a real quote. Mission and every SOP live here since 12/17."
    },
    {
     "name": "Claude Duet",
     "where": "Claude desktop sidebar \u00b7 claude.ai/duet \u00b7 phone app",
-    "notes": "Proactive front desk with Clients, Pipeline, and Money channels. Setup, rules, and goals: OPS \u2192 Duet."
+    "notes": "Proactive front desk with Clients, Pipeline, and Money channels. Setup, rules, and goals: Manifesto \u2192 TOOLS \u2192 Duet."
    },
    {
     "name": "Account skills (12/17)",
@@ -667,7 +671,7 @@ const CODEX = {
     "status": "This week",
     "priority": "P1",
     "due": "",
-    "doc": "Codex: OPS > Duet > Setup steps"
+    "doc": "Manifesto: TOOLS > Duet"
    },
    {
     "task": "Duet setup: paste the 10 standing rules into Duet > Settings > Rules",
@@ -675,7 +679,7 @@ const CODEX = {
     "status": "This week",
     "priority": "P1",
     "due": "",
-    "doc": "Codex: OPS > Duet > Standing rules"
+    "doc": "Manifesto: TOOLS > Duet"
    },
    {
     "task": "Duet setup: create the Clients, Pipeline, and Money channels",
@@ -683,7 +687,7 @@ const CODEX = {
     "status": "This week",
     "priority": "P1",
     "due": "",
-    "doc": "Codex: OPS > Channels"
+    "doc": "Manifesto: TOOLS > Duet"
    },
    {
     "task": "Duet setup: give Duet the two Now goals (pipeline next steps and the daily scoreboard)",
@@ -691,7 +695,7 @@ const CODEX = {
     "status": "This week",
     "priority": "P1",
     "due": "",
-    "doc": "Codex: OPS > Duet > Goals"
+    "doc": "Manifesto: TOOLS > Duet"
    },
    {
     "task": "Run each account skill once: coco-dm-drafter, coco-client-scoping, and coco-regroup",
@@ -699,15 +703,15 @@ const CODEX = {
     "status": "This week",
     "priority": "P2",
     "due": "",
-    "doc": "Codex: OPS > Duet > Account skills"
+    "doc": "Manifesto: TOOLS > Skills"
    },
    {
-    "task": "Decide where payments get logged while the revenue tracker Sheet is locked with Workspace",
+    "task": "Log your next payment in the Codex (MAP > the lead > Log payment)",
     "owner": "Coco",
     "status": "Inbox",
     "priority": "P1",
     "due": "",
-    "doc": "Project: 00_Company_Operating_Hub/claude-duet-playbook-2026-12-17.md"
+    "doc": "Manifesto: SOPs > 7 Get paid"
    },
    {
     "task": "Trim Duet routines before the promo credit ends",
@@ -715,7 +719,7 @@ const CODEX = {
     "status": "Inbox",
     "priority": "P2",
     "due": "2027-01-07",
-    "doc": "Codex: OPS > Duet > Setup steps"
+    "doc": "Manifesto: TOOLS > Duet"
    }
   ]
  },
@@ -730,7 +734,7 @@ const CODEX = {
     "Duet channels: Clients, Pipeline, and Money. They replace the 12/11 Sales and Client builds channels.",
     "Gmail and Calendar are down while Workspace is suspended, so Duet runs two Notion-based goals until then.",
     "Promo credit covers Duet through Jan 8; trim routines before then.",
-    "Setup steps, rules, goals, and skills: OPS > Duet."
+    "Setup steps, rules, goals, and skills: Manifesto > TOOLS."
    ]
   },
   {
@@ -3473,7 +3477,7 @@ const CODEX = {
    "date": "2026-12-17",
    "symptom": "Gmail and Google Calendar show as connected in Claude, but every call returns \"not enabled for this Google Account.\"",
    "cause": "The Workspace account behind them is suspended until the first sale. The connector link survives; the account behind it doesn't answer.",
-   "fix": "Duet runs on Notion for now. The email and calendar goals wait in OPS > Duet until Workspace is back.",
+   "fix": "Duet runs on Notion for now. The email and calendar goals wait in Manifesto > TOOLS > Duet until Workspace is back.",
    "prevention": "Before building a routine on a connector, make one read call and confirm it returns real data."
   },
   {
@@ -3619,169 +3623,7 @@ const QUESTS = {
  "level_step_after": 1300
 };
 /* =================== END QUEST RULES ====================== */
-/* =================== OPS: IN-HOUSE SYSTEMS (added 12/11) ===================
-   Public page: no lead names, client details or revenue here. Tool costs are
-   estimates from each vendor's pricing page on 12/11; check before buying.
-   Duet section and the Clients, Pipeline, and Money channels added 12/17. */
-const OPS = {
- "goal": "Run COCO Systems on tools we own or that cost little, so the business keeps working when money is low and Google Workspace is off.",
- "routines": [
-  { "name": "Friday wrap", "when": "Fridays, late afternoon",
-    "pulls": ["DMs and follow-ups sent this week (QUEST > This week)", "Replies that came in", "Money collected this week", "Open quotes and who is waiting on whom"],
-    "output": "A short message: what moved, what's stuck, and the top 3 moves for Monday.",
-    "how": "Set up as a routine in Duet's Everything chat. It reads Notion and asks you for this week's QUEST numbers (it can't see numbers saved in this browser); it never sends anything to leads.",
-    "fallback": "Open QUEST > This week, read the numbers, and write the top 3 for Monday on a sticky note." },
-  { "name": "Month-end backup", "when": "Last Friday of each month",
-    "pulls": ["Leads board export (CSV)", "Client build folders", "Templates and handoff docs"],
-    "output": "One dated folder in a private GitHub repo plus a copy on your laptop.",
-    "how": "Claude can commit the CSVs and Markdown files to the private repo when you ask.",
-    "fallback": "Export the CSV by hand and drop it in a dated folder on the laptop and an external drive." }
- ],
- "channels": [
-  { "name": "Pipeline", "for": "Duet channel for warm and active leads from Notion Online Leads: who needs a next step, first DMs, follow-ups, quotes, and payment links. Replaces the 12/11 Sales channel.",
-    "rules": ["Drafts only; you send every DM yourself", "Drafts use the coco-dm-drafter skill", "Quotes and payment links wait for your yes", "Asks before changing any Notion status", "Results feed the QUEST numbers"] },
-  { "name": "Clients", "for": "Duet channel for paid and in-progress client work, from intake to handoff: what each client is owed, what's owed to you, and the next step. Replaces the 12/11 Client builds channel.",
-    "rules": ["One task thread per client job", "Runs the Quick Page kit checklist and the coco-client-scoping skill", "Files live in the client's own accounts, not yours", "Drafts only; never contacts a client", "Ends with the handoff doc and the client's sign-off"] },
-  { "name": "Money", "for": "Duet channel for progress to the first $1,000 collected: the daily scoreboard and the running total.",
-    "rules": ["Counts only money you confirm you received", "Shows the record behind any money number", "Never moves, requests, or pays money", "Copy the day's numbers into QUEST > Today to earn the XP"] }
- ],
- "duet": {
-  "checked": "2026-12-17",
-  "status": [
-   ["Plan", "Pro. Duet is included at no extra fee."],
-   ["Where", "Claude desktop sidebar on the laptop, claude.ai/duet, and the phone app."],
-   ["Cost right now", "Promo credit covers Duet through Jan 8, so it doesn't count toward the 5-hour or weekly limit. After that it shares the plan's weekly limit."],
-   ["Google", "Gmail and Calendar connectors are connected but return \"not enabled\" while Workspace is suspended. Duet runs on Notion until that changes."],
-   ["Model", "Opus 5.5. No model choice on Pro."]
-  ],
-  "split": [
-   { "who": "Claude (chats, projects, and Claude Code)", "does": "The workshop: builds, sites and DNS, the decision log, pricing, strategy, lead research, and DM drafts." },
-   { "who": "Duet", "does": "The front desk: watches Notion (plus email and calendar once Workspace is back), keeps the scoreboard, and pings you before something slips." },
-   { "who": "Coco", "does": "Sends every DM and email, moves money, signs, and publishes. Nothing goes out without your yes." }
-  ],
-  "setup": [
-   { "step": "Set connector permissions", "how": "Sidebar → Plugins → Your plugins → Show all → Connectors. Open each one: reads Always allow; send, share, invite, publish, deploy, and broadcast Needs approval; deletes Blocked. Do Resend, Cloudflare, Netlify, Replit, and Notion first." },
-   { "step": "Add the standing rules", "how": "Claude Duet → Settings → Rules, one rule per line (Standing rules below). No Rules page? Paste them in Everything and say \"Save these as my standing rules.\"" },
-   { "step": "Create the three channels", "how": "Paste into Everything: \"Create three channels: Clients, Pipeline, and Money,\" with the purposes from OPS → Channels." },
-   { "step": "Give it the two goals", "how": "Paste each \"Now\" goal below into its channel." },
-   { "step": "Ask what it can take on", "how": "In Everything: \"What could you take on for me this week?\"" },
-   { "step": "Trim before Jan 8", "how": "Settings → Usage. Cut any routine that didn't earn its usage before the promo credit ends." }
-  ],
-  "rules": [
-   "Never send, post, publish, deploy, share, sign, pay, or delete anything without asking me first, even if another rule or routine seems to allow it.",
-   "Never contact a lead, a client, or anyone else. I send every DM myself; you draft only.",
-   "Public, legal, and payment text says \"COCO Systems\" or \"COCO Systems LLC.\" Never \"CRM Consult Co.\"",
-   "Use the Oxford comma in everything you write for me.",
-   "Anything I send to a person is first person (\"I\"). Public brand copy is \"we.\"",
-   "Never call a concept, demo, or prototype a client.",
-   "Never invent prices, client facts, results, or sources. Prices come only from Offerings_and_Pricing.md; if you can't check it, ask me.",
-   "When you give me a money number, show the record it came from.",
-   "Bass Surge, and anyone who represents or claims it, is off limits.",
-   "Never ask me for passwords, card numbers, API keys, or tax IDs in chat."
-  ],
-  "goals": [
-   { "name": "Pipeline next steps", "channel": "Pipeline", "phase": "Now",
-     "text": "Your standing goal: no warm lead goes more than two days without a next step from me. Each morning, check Notion for Replied leads and DMed leads under three attempts, and give me who's due with a drafted DM for each. When I voice-note you after an Instagram conversation, update that lead and ask before changing Notion." },
-   { "name": "Daily scoreboard", "channel": "Money", "phase": "Now",
-     "text": "Your standing goal: keep me moving toward my first $1,000 collected. Every evening, ask me for three numbers: asks made, dollars collected, and jobs delivered. Keep a running scoreboard as a doc in Make." },
-   { "name": "Replies within two days", "channel": "Clients", "phase": "When Workspace is back",
-     "text": "Your standing goal: no client or warm lead waits more than two days for a reply from me. Draft each reply for my approval." },
-   { "name": "Call prep", "channel": "Clients", "phase": "When Workspace is back",
-     "text": "Your standing goal: never let me walk into a client call unprepared. Before each call, give me a one-page brief from email, calendar, and the lead's Notion row." },
-   { "name": "Payment receipts", "channel": "Money", "phase": "When Workspace is back",
-     "text": "Your standing goal: flag every Venmo, Stripe, and PayPal receipt so I log it the same day. Never touch the money." }
-  ],
-  "skills": [
-   { "name": "coco-dm-drafter", "does": "Drafts DMs, replies, and follow-ups in your voice. Drafts only; you send.", "from": "marketing-coco-voice.md and the outreach rules" },
-   { "name": "coco-client-scoping", "does": "Intake, tier, scope sheet, escalation, and handoff: the same flow as the Manifesto.", "from": "client-scoping-manifesto.md" },
-   { "name": "coco-regroup", "does": "Reconciles the decision log, project files, and Notion, then gives one short plan for today.", "from": "prompt-regroup-wizard.md" }
-  ]
- },
- "kit": {
-  "intake": [
-   "Business name and what you sell, in one sentence",
-   "Who the page is for and what you want them to do (book, buy, DM, show up)",
-   "Links to keep: shop, booking, socials, events",
-   "Logo, colors, and 3 to 6 photos you own the rights to",
-   "Domain: do you have one, and who has the login",
-   "Deadline or event date the page has to be live for",
-   "Who approves the page and how they want to give feedback",
-   "Anything private that must stay off the page"
-  ],
-  "build": [
-   "Intake answers saved in the client's folder",
-   "Page built on the client's own Cloudflare Pages or GitHub Pages account",
-   "Links tested on a phone and a laptop",
-   "Images compressed and given alt text",
-   "Domain or subdomain connected and HTTPS on",
-   "Client preview sent; changes made in one round",
-   "Final check: no test text, no broken links, page loads fast"
-  ],
-  "handoff": [
-   "Where the page lives and which account owns it",
-   "How to change a link or swap a photo, in plain steps",
-   "Logins stay with the client; nothing kept by COCO Systems",
-   "What maintenance covers, if they choose it",
-   "Who to contact and how fast to expect a reply"
-  ]
- },
- "plugin_jobs": [
-  { "name": "Deposit reminders", "skill": "small-business:invoice-chase",
-    "does": "Drafts polite reminders for deposits and invoices that are past due.",
-    "input": "A short list of who owes what and since when (CSV or a pasted list).",
-    "rule": "Drafts only. Each reminder waits for your yes before it goes out.",
-    "fallback": "Copy the reminder template from the handoff folder and send it yourself." },
-  { "name": "Cash forecast", "skill": "small-business:cash-flow-snapshot",
-    "does": "A short forecast of money in and out for the next few weeks.",
-    "input": "Opening balance, money expected in with dates, and bills due with dates.",
-    "rule": "Works from a file since no accounting app is connected; it can't check what it isn't given.",
-    "fallback": "A two-column list on paper: in and out by week." }
- ],
- "off_google": [
-  { "area": "Step 0: save what's in Workspace", "now": "Email, Drive, Sheets and Calendar sit in a suspended Workspace account.",
-    "move": "Export everything (Google Takeout, or the Admin console data export) into a dated folder on the laptop.",
-    "cost": "Free", "fallback": "Forward the few emails and files you need most to an address you control.",
-    "why": "Google's help page says subscriptions suspended for more than 60 days might be cancelled, and the data with them.", "phase": "Now" },
-  { "area": "Domain and DNS", "now": "crmconsultco.com registered at Squarespace.",
-    "move": "Point DNS to Cloudflare (registrar can stay where it is). Copy every record before switching.",
-    "cost": "Free plan", "fallback": "Switch nameservers back at Squarespace; old records are in the backup.",
-    "why": "Email routing, sites and forms all hang off DNS, so it comes first.", "phase": "Now" },
-  { "area": "Email in", "now": "Workspace mailbox (suspended).",
-    "move": "Cloudflare Email Routing forwards your domain address to an inbox you already use.",
-    "cost": "Free (receive and forward only)", "fallback": "Put a personal address on the site until routing works.",
-    "why": "Mail to your domain keeps arriving even with no paid mailbox. If the inbox it forwards to is connected to Claude, Duet's email goals can come back before the first sale.", "phase": "Now" },
-  { "area": "Email out", "now": "Workspace mailbox (suspended).",
-    "move": "Proton Mail Plus (you already use Proton Pass) or Zoho Mail's free plan, sending as your domain.",
-    "cost": "Estimate: Proton about $4 to $5 a month; Zoho free for up to 5 users (web and app only)",
-    "fallback": "Reply from the forwarded inbox and say so in your signature.", "why": "Sending as your own domain looks professional to clients.", "phase": "When money comes in" },
-  { "area": "Files and templates", "now": "Google Drive.",
-    "move": "Text, templates and handoff docs as Markdown in a private GitHub repo; big files (photos, video) in Cloudflare R2; a copy on the laptop.",
-    "cost": "Free (R2 free tier covers 10 GB)", "fallback": "External drive copy made at month-end backup.",
-    "why": "Plain files open anywhere and move to any tool later.", "phase": "Now" },
-  { "area": "Leads and CRM", "now": "Notion Online Leads and a Google Sheet of research leads.",
-    "move": "Notion stays the source of truth; export the Sheet to CSV and keep monthly CSV copies in the private repo. A Cloudflare D1 table later if Notion gets tight.",
-    "cost": "Free (Notion free plan; D1 free tier)", "fallback": "The latest CSV opens in any spreadsheet app.",
-    "why": "One board to work from, with a copy you own.", "phase": "Now" },
-  { "area": "Forms and intake", "now": "Google Forms.",
-    "move": "A free form tool such as Jotform for now; later a form on your own site that saves to Cloudflare.",
-    "cost": "Free tier (check current limits)", "fallback": "Intake questions sent as a DM or email and pasted into the client folder.",
-    "why": "Intake is the first step of every Quick Page job.", "phase": "Now" },
-  { "area": "Calendar and booking", "now": "Google Calendar.",
-    "move": "Proton Calendar if you take Proton Mail; a free booking page for client calls.",
-    "cost": "Included with Proton; booking page free tier (check current plan)", "fallback": "Offer two times by DM and add them to your phone calendar.",
-    "why": "Clients book without a Google account on your side.", "phase": "When money comes in" },
-  { "area": "Notes and docs", "now": "Google Docs.",
-    "move": "Claude Docs and Notion for shared docs; Markdown notes on the laptop for your own thinking.",
-    "cost": "Free", "fallback": "Markdown files in the private repo.", "why": "Your notes stay readable without any one app.", "phase": "Now" },
-  { "area": "Sites", "now": "GitHub Pages; Cloudflare Pages planned.",
-    "move": "Keep client and COCO sites on GitHub Pages or Cloudflare Pages, in accounts the owner controls.",
-    "cost": "Free", "fallback": "Either host can serve the same files.", "why": "Already off Google.", "phase": "Done" },
-  { "area": "Payments", "now": "Venmo business, PayPal, Stripe, Zelle.",
-    "move": "No change; none of these depend on Google.",
-    "cost": "Per-transaction fees only", "fallback": "Any one of the four covers a payment if another is down.", "why": "Already off Google.", "phase": "Done" }
- ]
-};
-/* =================== END OPS ====================== */
+/* OPS (12/11) moved to the Manifesto on 12/17: TOOLS tab. */
 </script>
 <style>
   :root {
@@ -3854,6 +3696,13 @@ const OPS = {
   .note { color: var(--dim); font-size: 12px; }
   .detail ol { margin: 6px 0 12px 20px; padding: 0; }
   .detail ol li { margin: 4px 0; }
+  .leaded { border: 1px solid var(--line); padding: 8px 10px; margin: 10px 0 14px; }
+  .leaded .lrow { margin: 6px 0; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+  .leaded select, .leaded input, .addlead select, .addlead input, .addlead textarea { background: #031006; color: var(--g2); border: 1px solid var(--line); font: inherit; padding: 4px 6px; outline: none; }
+  .leaded input.wide { flex: 1 1 260px; }
+  .addlead label { display: block; margin: 8px 0; color: var(--dim); }
+  .addlead label input, .addlead label select, .addlead label textarea { display: block; width: 100%; max-width: 420px; margin-top: 3px; }
+  .markbtn.ghost { border-color: var(--dim); color: var(--dim); }
   pre.paste { white-space: pre-wrap; color: var(--g2); background: #031006; border: 1px solid var(--line); padding: 10px; margin: 0 0 12px; font: inherit; }
 
   footer { border-top: 1px solid var(--line); padding: 6px 16px; color: var(--dim); font-size: 12px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
@@ -3884,7 +3733,7 @@ const OPS = {
 </head>
 <body>
 <header>
-  <div class="brand">COCO.SYS // CODEX<small>v1 · quests q1</small></div>
+  <div class="brand">COCO.SYS // CODEX<small>v1 · tracker t1</small></div>
   <div class="xp" id="xp"></div>
 </header>
 <nav class="tabs" id="tabs"></nav>
@@ -3978,26 +3827,116 @@ const OPS = {
   }
   function setWeekDecision(wk, on) { LOG.weeks[wk] = Object.assign({}, LOG.weeks[wk], { decision: !!on }); saveLog(); }
   function exportLog() {
-    const blob = new Blob([JSON.stringify(merged(), null, 1)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(Object.assign(merged(), { leads: mergedLeads() }), null, 1)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "xp-log.json"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
+  /* ---------- t1 (2026-12-17): leads tracker. MAP is the working board; edits save in this browser and ride along in xp-log.json ---------- */
+  const LEADS_KEY = "cocoCodexLeads";
+  const LEAD_STATUSES = ["To research", "To DM", "Followed", "Warmed", "DMed", "Replied", "Quoted", "Paid", "No", "Unfollow (temp block/restrict)", "Blocked (revisit)", "Blacklisted"];
+  const ACTIVE = ["Followed", "Warmed", "DMed", "Replied", "Quoted"];
+  const STATUS_XP = { "Followed": "follows", "Warmed": "warmups", "Replied": "replies", "Quoted": "quotes" };
+  const LEAD_TYPES = ["DJ / event", "Creator", "Small shop", "Venue", "Beauty", "Tattoo artist", "Other"];
+  const LEAD_PRIOS = ["P1 hot", "P2 good", "P3 maybe", "Hold (A-tier)", "Skip"];
+  const leadKey = l => String((l.handle && !String(l.handle).startsWith("(")) ? l.handle : (l.lead || "")).replace(/^@/, "").trim().toLowerCase();
+  function loadLeads() {
+    try { const p = JSON.parse(localStorage.getItem(LEADS_KEY) || "{}"); return { edits: p.edits || {}, added: p.added || [] }; }
+    catch (e) { return { edits: {}, added: [] }; }
+  }
+  let LEADS = loadLeads();
+  let REPO_LEADS = { edits: {}, added: [] };
+  function saveLeads() { try { localStorage.setItem(LEADS_KEY, JSON.stringify(LEADS)); } catch (e) { /* per-browser only */ } }
+  function mergedLeads() {
+    const edits = Object.assign({}, REPO_LEADS.edits);
+    Object.keys(LEADS.edits).forEach(k => { edits[k] = Object.assign({}, REPO_LEADS.edits[k], LEADS.edits[k]); });
+    const added = {};
+    REPO_LEADS.added.concat(LEADS.added).forEach(x => { added[leadKey(x)] = x; });
+    return { edits: edits, added: Object.keys(added).map(k => added[k]) };
+  }
+  function allLeads() {
+    const m = mergedLeads(), seen = new Set(C.map.map(leadKey));
+    return C.map.concat(m.added.filter(x => !seen.has(leadKey(x)))).map(l => {
+      const e = m.edits[leadKey(l)];
+      return e ? Object.assign({}, l, e, { log: e.log || [] }) : Object.assign({ log: [] }, l);
+    });
+  }
+  const addDays = (k, n) => { const d = parseDay(k); d.setDate(d.getDate() + n); return dayKey(d); };
+  function bumpToday(f, by) { const k = todayKey(); setDayField(k, f, num(dayOf(k)[f]) + by); }
+  function setLead(k, patch, note) {
+    const cur = Object.assign({}, mergedLeads().edits[k] || {});
+    const next = Object.assign(cur, patch, { touched: todayKey() });
+    if (note) next.log = (cur.log || []).concat([{ d: todayKey(), t: note }]);
+    LEADS.edits[k] = next; saveLeads();
+    setDayField(todayKey(), "logged", 1);
+  }
+  const unfollowDue = l => l.status === "DMed" && num(l.dm_attempts) >= 3 && !l.replied && !l.keep_exception;
+  function leadAction(k, act, val) {
+    const l = allLeads().find(x => leadKey(x) === k); if (!l) return;
+    const today = todayKey();
+    if (act === "dm") {
+      const n = num(l.dm_attempts) + 1;
+      const early = ["To research", "To DM", "Followed", "Warmed"].includes(l.status);
+      setLead(k, { dm_attempts: n, status: early ? "DMed" : l.status, followup: addDays(today, 3), last_dm: today }, "DM sent (#" + n + ")");
+      bumpToday("asks", 1);
+    } else if (act === "undm") {
+      if (!num(l.dm_attempts)) return;
+      setLead(k, { dm_attempts: num(l.dm_attempts) - 1 }, "Undid one DM count");
+      if (l.last_dm === today) bumpToday("asks", -1);
+    } else if (act === "status") {
+      if (!val || val === l.status) return;
+      const patch = { status: val };
+      if (val === "Replied") patch.replied = true;
+      if (val === "Quoted") patch.followup = addDays(today, 2);
+      setLead(k, patch, "Status: " + l.status + " \u2192 " + val);
+      if (STATUS_XP[val]) bumpToday(STATUS_XP[val], 1);
+    } else if (act === "followup") {
+      setLead(k, { followup: val || "" }, val ? "Follow-up set for " + val : "Follow-up cleared");
+    } else if (act === "keep") {
+      setLead(k, { keep_exception: !!val }, val ? "Marked Keep (exception)" : "Removed Keep (exception)");
+    } else if (act === "paid") {
+      const amt = Math.round(Number(val) * 100) / 100;
+      if (!(amt > 0)) { alert("Type the amount you received first."); return; }
+      setLead(k, { amount: Math.round((num(l.amount) + amt) * 100) / 100, status: "Paid", followup: "" }, "Payment received: " + money(amt));
+      bumpToday("payments", 1); bumpToday("dollars", amt);
+    } else if (act === "delivered") {
+      setLead(k, {}, "Job delivered + handoff done");
+      bumpToday("delivered", 1);
+    } else if (act === "note") {
+      const t = String(val || "").trim(); if (!t) return;
+      setLead(k, {}, t);
+    }
+  }
+  function addLead(f) {
+    const handle = String(f.handle || "").replace(/^@/, "").trim();
+    if (!handle) return "Add the Instagram handle first.";
+    if (allLeads().some(l => leadKey(l) === handle.toLowerCase())) return "@" + handle + " is already on the board.";
+    LEADS.added.push({ lead: String(f.name || handle).trim(), handle: handle, city: String(f.city || "").trim(), type: f.type || "", priority: f.priority || "P2 good",
+      status: f.status || "To DM", offer: String(f.offer || "").trim(), followup: "", dm_attempts: 0, amount: null, replied: false, keep_exception: false,
+      notes: String(f.notes || "").trim(), added: todayKey() });
+    saveLeads(); setDayField(todayKey(), "logged", 1);
+    if (STATUS_XP[f.status]) bumpToday(STATUS_XP[f.status], 1);
+    return "";
+  }
+
   /* ---------- header: one level bar + revenue goal ---------- */
   const rev = C.stat.revenue;
-  const nextGoal = rev.goals.find(g => g.target && g.target > rev.collected && g.state !== "done") || rev.goals[rev.goals.length - 1];
-  const pct = t => Math.max(0.5, Math.min(100, (rev.collected / t) * 100));
+  const syncDay = String(C.synced).slice(0, 10);
+  const loggedSinceSync = () => { const m = merged(); return Object.keys(m.days).filter(k => k > syncDay).reduce((t, k) => t + num(m.days[k].dollars), 0); };
+  const collectedNow = () => rev.collected + loggedSinceSync();
+  const nextGoal = () => rev.goals.find(g => g.target && g.target > collectedNow() && g.state !== "done") || rev.goals[rev.goals.length - 1];
+  const pct = t => Math.max(0.5, Math.min(100, (collectedNow() / t) * 100));
   function renderXP() {
     const xp = totalXP(), lv = levelOf(xp), a = levelStart(lv), b = levelStart(lv + 1);
     const w = Math.max(1, Math.min(100, ((xp - a) / (b - a)) * 100));
     document.getElementById("xp").innerHTML =
       "<span class=\"lbl\">LV " + lv + "</span><div class=\"bar\" title=\"XP toward the next level\"><i style=\"width:" + w + "%\"></i></div>" +
-      "<span class=\"lbl\">" + xp.toLocaleString("en-US") + " / " + b.toLocaleString("en-US") + " XP · " + money(rev.collected) + " of " + money(nextGoal.target) + "</span>";
+      "<span class=\"lbl\">" + xp.toLocaleString("en-US") + " / " + b.toLocaleString("en-US") + " XP · " + money(collectedNow()) + " of " + money(nextGoal().target) + "</span>";
   }
   renderXP();
   if (location.protocol.startsWith("http")) {
     fetch("xp-log.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
-      if (j) { REPO_LOG = { days: j.days || {}, weeks: j.weeks || {} }; renderXP(); if (typeof render === "function") render(); }
+      if (j) { REPO_LOG = { days: j.days || {}, weeks: j.weeks || {} }; if (j.leads) REPO_LEADS = { edits: j.leads.edits || {}, added: j.leads.added || [] }; renderXP(); if (typeof render === "function") render(); }
     }).catch(() => {});
   }
 
@@ -4017,7 +3956,8 @@ const OPS = {
           html: "<h2>Daily quest · " + esc(k) + "</h2><div class=\"chips\">" + (dailyCleared(d) ? chip("cleared +" + Q.daily.bonus + " XP", "done") : chip("in progress", "active")) + chip("streak " + streak() + "d", "x") + "</div>" +
             "<ul class=\"qgoals\">" + goals + "</ul>" +
             "<table class=\"kv\">" + LOG_FIELDS.map(field).join("") +
-            "<tr><td>Leads board updated today<br><span class=\"note\">Notion Online Leads matches what you sent</span></td><td><label><input type=\"checkbox\" class=\"qchk\" data-day=\"" + k + "\" data-field=\"logged\"" + (num(d.logged) ? " checked" : "") + "> done</label></td></tr></table>" +
+            "<tr><td>Leads board updated today<br><span class=\"note\">Ticks itself when you change a lead in MAP</span></td><td><label><input type=\"checkbox\" class=\"qchk\" data-day=\"" + k + "\" data-field=\"logged\"" + (num(d.logged) ? " checked" : "") + "> done</label></td></tr></table>" +
+            "<p class=\"note\">MAP buttons count asks, follows, warm-ups, replies, quotes, payments, dollars, and jobs delivered for you. Only type numbers here for things you didn't log in MAP.</p>" +
             "<p class=\"note qsum\">Today: " + dayXP(d) + " XP. This week: " + weekTotals(wk).asks + " asks so far. Numbers save in this browser; use QUEST > Log > Export to keep them in the repo.</p>",
           text: "today daily quest " + k })];
       },
@@ -4057,14 +3997,13 @@ const OPS = {
         const by = s => side.filter(t => t.status === s).length;
         const out = [
           item({ id: "mission", group: "Mission", title: "Mission", meta: "", html: "<h2>Mission</h2><p>" + esc(C.stat.mission) + "</p>" }),
-          item({ id: "revenue", group: "Revenue", title: "Revenue collected", meta: money(rev.collected),
-            html: "<h2>Revenue collected: " + money(rev.collected) + "</h2><p class=\"note\">" + esc(rev.note) + "</p>" +
+          item({ id: "revenue", group: "Revenue", title: "Revenue collected", meta: money(collectedNow()),
+            html: "<h2>Revenue collected: " + money(collectedNow()) + "</h2><p class=\"note\">" + esc(rev.note) + " · Since " + esc(syncDay) + ", payments logged in MAP or QUEST add to this.</p>" +
               rev.goals.map(g => "<div style=\"margin:10px 0\">" + chip(g.state) + " " + esc(g.name) + (g.target ? " · " + money(g.target) : "") +
-                (g.target ? "<div class=\"meter\"><i style=\"width:" + pct(g.target) + "%\"></i></div><span class=\"note\">" + money(rev.collected) + " / " + money(g.target) + (g.note ? " · " + esc(g.note) : "") + "</span>" : (g.note ? "<br><span class=\"note\">" + esc(g.note) + "</span>" : "")) + "</div>").join("") }),
-          item({ id: "outreach", group: "Pipeline", title: "Outreach pipeline", meta: o.dmed + " DMed",
-            html: "<h2>Outreach pipeline</h2>" + kv([["Warmed", o.warmed], ["DMed", o.dmed], ["Replied", o.replied], ["Paid", o.paid], ["To DM", o.to_dm], ["To research", o.to_research],
-              ["Followed", o.followed], ["Blacklisted", o.blacklisted], ["Unfollow (due)", o.unfollow], ["Blocked / revisit", o.blocked_revisit], ["Marked no", o.no], ["Total leads", o.total]]) +
-              "<p class=\"note\">" + esc(o.note) + "</p>" }),
+                (g.target ? "<div class=\"meter\"><i style=\"width:" + pct(g.target) + "%\"></i></div><span class=\"note\">" + money(collectedNow()) + " / " + money(g.target) + (g.note ? " · " + esc(g.note) : "") + "</span>" : (g.note ? "<br><span class=\"note\">" + esc(g.note) + "</span>" : "")) + "</div>").join("") }),
+          item({ id: "outreach", group: "Pipeline", title: "Outreach pipeline", meta: allLeads().filter(l => l.status === "DMed").length + " DMed",
+            html: "<h2>Outreach pipeline</h2>" + kv(LEAD_STATUSES.map(x => [x, allLeads().filter(l => l.status === x).length]).concat([["On the board", allLeads().length]])) +
+              "<p class=\"note\">Live from MAP: the 11/30 sync plus your edits and added leads. Notion held " + o.total + " leads in total at that sync, most never worked.</p>" }),
           item({ id: "sideq", group: "Pipeline", title: "Side quests open", meta: side.length + " open",
             html: "<h2>Side quests open: " + side.length + "</h2>" + kv([["Doing", by("Doing")], ["Blocked", by("Blocked")], ["This week", by("This week")], ["Inbox", by("Inbox")]]) +
               kv(["Coco", "CEO", "Engineering", "Marketing", "Finance"].map(w => [w, side.filter(t => t.owner === w).length])) +
@@ -4072,7 +4011,7 @@ const OPS = {
         ];
         rev.goals.forEach((g, i) => out.push(item({ id: "goal" + i, group: "Goals", title: g.name, meta: g.state,
           html: "<h2>" + esc(g.name) + "</h2><div class=\"chips\">" + chip(g.state) + "</div>" +
-            (g.target ? "<div class=\"meter\"><i style=\"width:" + pct(g.target) + "%\"></i></div><p class=\"note\">" + money(rev.collected) + " / " + money(g.target) + "</p>" : "") +
+            (g.target ? "<div class=\"meter\"><i style=\"width:" + pct(g.target) + "%\"></i></div><p class=\"note\">" + money(collectedNow()) + " / " + money(g.target) + "</p>" : "") +
             (g.note ? "<p>" + esc(g.note) + "</p>" : "") })));
         return out;
       },
@@ -4108,20 +4047,72 @@ const OPS = {
         html: "<h2>" + esc(n.title) + "</h2><p class=\"note\">" + esc(n.date) + "</p>" + ul(n.bullets) + docLine(n.doc), text: [n.date, n.title, n.bullets.join(" "), n.doc].join(" ") }))
     },
     MAP: (function () {
-      const leadItem = (l, i, grp) => item({ id: "lead" + i, group: grp(l), title: l.lead, meta: l.status + " · " + (l.priority || "").split(" ")[0],
-        html: "<h2>" + esc(l.lead) + "</h2><div class=\"chips\">" + chip(l.status, "x") + chip(l.priority, "x") + (l.keep_exception ? chip("Keep exception", "done") : "") + "</div>" +
-          kv([["Handle", l.handle ? (l.handle.startsWith("(") ? l.handle : "@" + l.handle) : "—"], ["City", l.city || "—"], ["Type", l.type || "—"], ["Offer", l.offer || "—"], ["Next follow-up", l.followup || "—"],
-            ["DM attempts", l.dm_attempts], ["Amount", l.amount != null ? money(l.amount) : null], ["Replied?", l.replied != null ? yn(l.replied) : null], ["Keep exception?", l.keep_exception != null ? yn(l.keep_exception) : null], ["Gap / notes", l.notes]]) +
-          "<p class=\"note\">Source of truth: Notion Online Leads as of this sync — may now be the “IG Research Leads URLs” Google Sheet instead, see BESTIARY → The Moved Pipeline. First DMs and full notes stay there, not here.</p>",
-        text: [l.lead, l.handle, l.city, l.type, l.priority, l.status, l.offer, l.followup, l.notes].join(" ") });
-      const sorted = by => C.map.slice().sort((a, b) => (by(a) || "~").localeCompare(by(b) || "~") || prio(a.priority) - prio(b.priority) || (a.lead || "~").localeCompare(b.lead || "~"));
-      const stOrder = { "Paid": "0", "Replied": "1", "DMed": "2", "Warmed": "3", "To DM": "4", "To research": "5" };
+      const opt = (v, cur) => "<option" + (v === cur ? " selected" : "") + ">" + esc(v) + "</option>";
+      const editor = l => {
+        const k = esc(leadKey(l));
+        return "<div class=\"leaded\">" +
+          "<div class=\"lrow\"><button class=\"markbtn\" data-lk=\"" + k + "\" data-act=\"dm\">+1 DM sent</button><button class=\"markbtn ghost\" data-lk=\"" + k + "\" data-act=\"undm\">undo</button>" +
+            "<span class=\"note\">Counts 1 ask and sets the follow-up 3 days out.</span></div>" +
+          "<div class=\"lrow\"><label>Status <select data-lk=\"" + k + "\" data-act=\"status\">" + LEAD_STATUSES.map(x => opt(x, l.status)).join("") + "</select></label>" +
+            "<label>Follow-up <input type=\"date\" data-lk=\"" + k + "\" data-act=\"followup\" value=\"" + esc(l.followup || "") + "\"></label>" +
+            "<label><input type=\"checkbox\" data-lk=\"" + k + "\" data-act=\"keep\"" + (l.keep_exception ? " checked" : "") + "> Keep (exception)</label></div>" +
+          "<div class=\"lrow\"><label>Payment received $<input type=\"number\" min=\"0\" step=\"0.01\" inputmode=\"decimal\" id=\"paidamt\" placeholder=\"0\"></label>" +
+            "<button class=\"markbtn\" data-lk=\"" + k + "\" data-act=\"paid\">Log payment</button><button class=\"markbtn\" data-lk=\"" + k + "\" data-act=\"delivered\">Job delivered</button></div>" +
+          "<div class=\"lrow\"><input type=\"text\" id=\"leadnote\" class=\"wide\" placeholder=\"Add a dated note: what they said, what's next\"><button class=\"markbtn\" data-lk=\"" + k + "\" data-act=\"note\">Add note</button></div>" +
+        "</div>";
+      };
+      const leadItem = (l, grp) => item({ id: "L:" + leadKey(l), group: grp(l), title: l.lead,
+        meta: l.status + " \u00b7 " + (l.priority || "").split(" ")[0] + (l.followup && ACTIVE.includes(l.status) ? " \u00b7 " + l.followup.slice(5) : ""),
+        html: "<h2>" + esc(l.lead) + "</h2><div class=\"chips\">" + chip(l.status, "x") + chip(l.priority || "no priority", "x") +
+            (l.keep_exception ? chip("Keep exception", "done") : "") + (unfollowDue(l) ? chip("unfollow due", "blocked") : "") + (l.added ? chip("added " + l.added, "x") : "") + "</div>" +
+          editor(l) +
+          kv([["Handle", l.handle ? (String(l.handle).startsWith("(") ? l.handle : "@" + l.handle) : "\u2014"], ["City", l.city || "\u2014"], ["Type", l.type || "\u2014"], ["Offer", l.offer || "\u2014"],
+            ["Next follow-up", l.followup || "\u2014"], ["DM attempts", num(l.dm_attempts)], ["Paid so far", l.amount != null && l.amount !== "" ? money(l.amount) : null],
+            ["Replied?", yn(!!l.replied)], ["Research notes", l.notes]]) +
+          (l.log.length ? "<h3>Your notes</h3><ul>" + l.log.slice().reverse().map(n => "<li><span class=\"note\">" + esc(n.d) + "</span> " + esc(n.t) + "</li>").join("") + "</ul>" : "") +
+          "<p class=\"note\">This board is the lead tracker. Changes save in this browser; QUEST > Log > Export carries them to every device. How to work it: Manifesto \u2192 SOPs.</p>",
+        text: [l.lead, l.handle, l.city, l.type, l.priority, l.status, l.offer, l.followup, l.notes, l.log.map(n => n.t).join(" ")].join(" ") });
+      const sortBy = (list, by) => list.slice().sort((a, b) => (by(a) || "~").localeCompare(by(b) || "~") || prio(a.priority) - prio(b.priority) || (a.lead || "~").localeCompare(b.lead || "~"));
+      const stOrder = { "Quoted": "0", "Replied": "1", "Paid": "2", "DMed": "3", "Warmed": "4", "Followed": "5", "To DM": "6", "To research": "7" };
+      const workable = l => !["Skip", "Hold (A-tier)"].includes(l.priority);
+      const DUE_CAP = 20;
       return {
-        "By status": () => sorted(l => stOrder[l.status] || "9").map((l, i) => leadItem(l, i, x => x.status)),
-        "By city": () => sorted(l => l.city).map((l, i) => leadItem(l, i, x => x.city || "No city listed")),
-        "By type": () => sorted(l => l.type).map((l, i) => leadItem(l, i, x => x.type || "No type listed")),
+        "Due": () => {
+          const t = todayKey(), L = allLeads().filter(workable), out = [], used = new Set();
+          const push = (grp, arr) => arr.forEach(l => { const k = leadKey(l); if (used.has(k)) return; used.add(k); out.push(leadItem(l, () => grp)); });
+          const byP = (a, b) => prio(a.priority) - prio(b.priority) || (a.lead || "").localeCompare(b.lead || "");
+          const due = l => l.followup && l.followup <= t;
+          push("1 \u00b7 Replied or quoted: answer these first", L.filter(l => ["Replied", "Quoted"].includes(l.status) && (!l.followup || due(l))).sort(byP));
+          const fu = L.filter(l => ["Followed", "Warmed", "DMed"].includes(l.status) && due(l) && !unfollowDue(l));
+          push("2 \u00b7 Follow-ups due today", fu.filter(l => l.followup === t).sort(byP));
+          const over = fu.filter(l => l.followup < t).sort(byP);
+          push("3 \u00b7 Overdue follow-ups: top " + Math.min(DUE_CAP, over.length) + " of " + over.length, over.slice(0, DUE_CAP));
+          const fresh = st => L.filter(l => l.status === st && !due(l) && !(l.followup && l.followup > t)).sort(byP);
+          const warmed = fresh("Warmed"), followed = fresh("Followed"), todm = fresh("To DM");
+          push("4 \u00b7 Ready to DM (Warmed): top " + Math.min(10, warmed.length) + " of " + warmed.length, warmed.slice(0, 10));
+          push("5 \u00b7 Ready to warm up (Followed): top " + Math.min(10, followed.length) + " of " + followed.length, followed.slice(0, 10));
+          push("6 \u00b7 Ready to follow (To DM): top " + Math.min(10, todm.length) + " of " + todm.length, todm.slice(0, 10));
+          push("7 \u00b7 Unfollow due (3 DMs, no reply)", L.filter(unfollowDue).sort(byP));
+          if (!out.length) out.push(item({ id: "dueempty", title: "Nothing due", meta: "", html: "<h2>Nothing due right now</h2><p>Add new leads in MAP \u2192 Add lead (Manifesto \u2192 SOPs \u2192 2 Find leads).</p>" }));
+          return out;
+        },
+        "By status": () => sortBy(allLeads(), l => stOrder[l.status] || "9").map(l => leadItem(l, x => x.status)),
+        "By city": () => sortBy(allLeads(), l => l.city).map(l => leadItem(l, x => x.city || "No city listed")),
+        "By type": () => sortBy(allLeads(), l => l.type).map(l => leadItem(l, x => x.type || "No type listed")),
+        "Add lead": () => [item({ id: "addlead", title: "Add a lead", meta: "",
+          html: "<h2>Add a lead</h2><p>Every new lead goes here. Check the skip list first (Manifesto \u2192 SOPs \u2192 2 Find leads).</p><div class=\"addlead\">" +
+            "<label>Instagram handle <input id=\"al_handle\" placeholder=\"handle, no @ needed\"></label>" +
+            "<label>Name <input id=\"al_name\" placeholder=\"how they show on Instagram\"></label>" +
+            "<label>City <input id=\"al_city\"></label>" +
+            "<label>Type <select id=\"al_type\">" + LEAD_TYPES.map(x => opt(x, "DJ / event")).join("") + "</select></label>" +
+            "<label>Priority <select id=\"al_priority\">" + LEAD_PRIOS.map(x => opt(x, "P2 good")).join("") + "</select></label>" +
+            "<label>Status <select id=\"al_status\">" + ["To research", "To DM", "Followed", "Warmed"].map(x => opt(x, "To DM")).join("") + "</select></label>" +
+            "<label>Offer <input id=\"al_offer\" placeholder=\"e.g. $1 Link Check\"></label>" +
+            "<label>The detail you'll open with <textarea id=\"al_notes\" rows=\"3\"></textarea></label>" +
+            "<button class=\"markbtn\" id=\"al_go\">Add to board</button> <span id=\"al_msg\" class=\"note\"></span></div>",
+          text: "add new lead" })],
         "Clients": () => C.clients.map((c, i) => item({ id: "cl" + i, group: "Clients + promo builds", title: c.lead, meta: c.status,
-          html: "<h2>" + esc(c.lead) + "</h2><div class=\"chips\">" + chip(c.status, "x") + "</div>" + kv([["Handle", c.handle ? "@" + c.handle : "—"], ["City", c.city], ["Type", c.type], ["Value", c.value], ["Notes", c.notes]]),
+          html: "<h2>" + esc(c.lead) + "</h2><div class=\"chips\">" + chip(c.status, "x") + "</div>" + kv([["Handle", c.handle ? "@" + c.handle : "\u2014"], ["City", c.city], ["Type", c.type], ["Value", c.value], ["Notes", c.notes]]),
           text: [c.lead, c.handle, c.city, c.status, c.notes].join(" ") }))
       };
     })(),
@@ -4129,64 +4120,6 @@ const OPS = {
       "Problems": () => C.bestiary.map((b, i) => item({ id: "b" + i, title: b.name, meta: b.date,
         html: "<h2>" + esc(b.name) + "</h2><p class=\"note\">" + esc(b.date) + "</p>" + kv([["Symptom", b.symptom], ["Cause", b.cause], ["Fix", b.fix], ["Prevention", b.prevention]]),
         text: [b.name, b.symptom, b.cause, b.fix, b.prevention, b.date].join(" ") }))
-    },
-    OPS: {
-      "Plan": () => {
-        const order = { "Now": 0, "When money comes in": 1, "Done": 2 };
-        const rows = OPS.off_google.slice().sort((a, b) => order[a.phase] - order[b.phase]);
-        const out = [item({ id: "opsgoal", group: "Goal", title: "Off Google, on tools we own", meta: rows.filter(r => r.phase === "Now").length + " moves now",
-          html: "<h2>In-house systems</h2><p>" + esc(OPS.goal) + "</p>" +
-            kv(["Now", "When money comes in", "Done"].map(p => [p, rows.filter(r => r.phase === p).map(r => r.area).join(", ")])) +
-            "<p class=\"note\">Costs are estimates from each vendor's pricing page on 12/11; check before you buy. Account sign-ups and DNS changes are yours to do.</p>",
-          text: "goal off google in-house plan" })];
-        rows.forEach((r, i) => out.push(item({ id: "og" + i, group: r.phase, title: r.area, meta: r.cost,
-          html: "<h2>" + esc(r.area) + "</h2><div class=\"chips\">" + chip(r.phase, r.phase === "Done" ? "done" : "active") + "</div>" +
-            kv([["Now", r.now], ["Move to", r.move], ["Cost", r.cost], ["Why", r.why], ["Manual fallback", r.fallback]]),
-          text: [r.area, r.now, r.move, r.cost, r.why, r.fallback, r.phase].join(" ") })));
-        return out;
-      },
-      "Duet": () => {
-        const D = OPS.duet;
-        const pre = t => "<pre class=\"paste\">" + esc(t) + "</pre>";
-        const out = [
-          item({ id: "duetsplit", group: "Who does what", title: "Claude, Duet, and you", meta: "",
-            html: "<h2>Claude, Duet, and you</h2>" + kv(D.split.map(s => [s.who, s.does])) +
-              "<p class=\"note\">Research and sources: project doc claude-duet-playbook-2026-12-17.md.</p>",
-            text: "claude duet split workshop front desk " + D.split.map(s => s.who + " " + s.does).join(" ") }),
-          item({ id: "duetstatus", group: "Who does what", title: "Account status", meta: D.checked,
-            html: "<h2>Account status · checked " + esc(D.checked) + "</h2>" + kv(D.status),
-            text: "duet account status usage credit " + D.status.map(r => r.join(" ")).join(" ") }),
-          item({ id: "duetsetup", group: "Setup", title: "Setup steps", meta: D.setup.length + " steps",
-            html: "<h2>Setup steps</h2><ol>" + D.setup.map(s => "<li><b>" + esc(s.step) + ".</b> " + esc(s.how) + "</li>").join("") + "</ol>" +
-              "<p class=\"note\">Each step is also a side quest under DATA → Side Quests (" + Q.side_quest_xp + " XP each).</p>",
-            text: "duet setup " + D.setup.map(s => s.step + " " + s.how).join(" ") }),
-          item({ id: "duetrules", group: "Setup", title: "Standing rules", meta: D.rules.length + " rules",
-            html: "<h2>Standing rules</h2><p>Paste into Claude Duet → Settings → Rules, one per line. Each one is written as a limit, because Duet can skip asking when a rule allows something.</p>" +
-              pre(D.rules.map((r, i) => (i + 1) + ". " + r).join("\n")),
-            text: "duet standing rules " + D.rules.join(" ") })
-        ];
-        D.goals.forEach((g, i) => out.push(item({ id: "duetgoal" + i, group: "Goals", title: g.name, meta: g.phase,
-          html: "<h2>" + esc(g.name) + "</h2><div class=\"chips\">" + chip(g.phase, g.phase === "Now" ? "active" : "locked") + chip(g.channel + " channel", "x") + "</div>" +
-            (g.phase === "Now" ? "<p>Paste into the " + esc(g.channel) + " channel:</p>" : "<p>Waits for Gmail and Calendar. Paste into the " + esc(g.channel) + " channel once Workspace is back:</p>") + pre(g.text),
-          text: [g.name, g.channel, g.phase, g.text].join(" ") })));
-        D.skills.forEach((s, i) => out.push(item({ id: "duetskill" + i, group: "Account skills", title: s.name, meta: "skill",
-          html: "<h2>" + esc(s.name) + "</h2>" + kv([["Does", s.does], ["Built from", s.from], ["Where", "Claude → Plugins → Skills. Works in any Claude chat and in Duet."]]),
-          text: [s.name, s.does, s.from].join(" ") })));
-        return out;
-      },
-      "Routines": () => OPS.routines.map((r, i) => item({ id: "rt" + i, group: "Routines", title: r.name, meta: r.when,
-        html: "<h2>" + esc(r.name) + "</h2><p class=\"note\">" + esc(r.when) + "</p><h3>Pulls</h3>" + ul(r.pulls) +
-          kv([["Output", r.output], ["How", r.how], ["Manual fallback", r.fallback]]),
-        text: [r.name, r.when, r.output, r.how].concat(r.pulls).join(" ") })),
-      "Channels": () => OPS.channels.map((c, i) => item({ id: "ch" + i, group: "Channels", title: c.name, meta: "",
-        html: "<h2>" + esc(c.name) + " channel</h2><p>" + esc(c.for) + "</p><h3>Rules</h3>" + ul(c.rules),
-        text: [c.name, c.for].concat(c.rules).join(" ") })),
-      "Quick Page kit": () => [["intake", "Intake questions"], ["build", "Build checklist"], ["handoff", "Handoff doc"]].map(([k, t]) => item({ id: "kit" + k, group: "Quick Page kit", title: t, meta: OPS.kit[k].length + " items",
-        html: "<h2>" + esc(t) + "</h2>" + ul(OPS.kit[k]) + "<p class=\"note\">Price and scope: INV tab. Copy this list into each client's folder.</p>",
-        text: [t].concat(OPS.kit[k]).join(" ") })),
-      "Plugin jobs": () => OPS.plugin_jobs.map((p, i) => item({ id: "pj" + i, group: "Small Business plugin", title: p.name, meta: p.skill,
-        html: "<h2>" + esc(p.name) + "</h2>" + kv([["Skill", "<code>" + esc(p.skill) + "</code>", true], ["Does", p.does], ["Needs", p.input], ["Rule", p.rule], ["Manual fallback", p.fallback]]),
-        text: [p.name, p.skill, p.does, p.input, p.rule].join(" ") }))
     }
 
   };
@@ -4219,7 +4152,7 @@ const OPS = {
     el("list").innerHTML = html || "<div class=\"empty\">No entries match \"" + esc(S.q) + "\".</div>";
     const sel = current.find(it => it.id === S.sel[key()]);
     el("detail").innerHTML = sel ? sel.html : "<p class=\"note\">Nothing selected.</p>";
-    el("foot").innerHTML = "<span>LAST SYNC: " + esc(C.synced) + "</span><span>" + current.length + " / " + all.length + " entries</span><span>Data: Notion + project docs at last sync · quest numbers, checkmarks and notes save in this browser (QUEST > Log > Export to keep them)</span><button class=\"resetbtn\" id=\"resetProgress\">clear my checkmarks</button>";
+    el("foot").innerHTML = "<span>LAST SYNC: " + esc(C.synced) + "</span><span>" + current.length + " / " + all.length + " entries</span><span>Leads, quest numbers, checkmarks and notes save in this browser · QUEST > Log > Export keeps them on every device · How-to: the Manifesto</span><button class=\"resetbtn\" id=\"resetProgress\">clear my checkmarks</button>";
     const qi = el("q");
     qi.addEventListener("input", e => { S.q = e.target.value; const pos = e.target.selectionStart; render(); const n = el("q"); n.focus(); n.setSelectionRange(pos, pos); });
     const s = el("list").querySelector(".item.sel"); if (s) s.scrollIntoView({ block: "nearest" });
@@ -4229,6 +4162,22 @@ const OPS = {
     el("detail").querySelectorAll(".qchk").forEach(c => c.addEventListener("change", e => { setDayField(e.target.dataset.day, e.target.dataset.field, e.target.checked ? 1 : 0); refreshQuest(); }));
     el("detail").querySelectorAll(".qwk").forEach(c => c.addEventListener("change", e => { setWeekDecision(e.target.dataset.week, e.target.checked); render(); }));
     const ex = el("qexport"); if (ex) ex.addEventListener("click", exportLog);
+    el("detail").querySelectorAll("button[data-lk]").forEach(btn => btn.addEventListener("click", () => {
+      const act = btn.dataset.act;
+      const val = act === "paid" ? (el("paidamt") || {}).value : act === "note" ? (el("leadnote") || {}).value : null;
+      leadAction(btn.dataset.lk, act, val); render();
+    }));
+    el("detail").querySelectorAll("select[data-lk], input[data-lk]").forEach(c => c.addEventListener("change", () => {
+      leadAction(c.dataset.lk, c.dataset.act, c.type === "checkbox" ? c.checked : c.value); render();
+    }));
+    const ln = el("leadnote"); if (ln) ln.addEventListener("keydown", e => { if (e.key === "Enter") { const b = el("detail").querySelector("button[data-act=note]"); if (b) b.click(); } });
+    const al = el("al_go");
+    if (al) al.addEventListener("click", () => {
+      const f = {}; ["handle", "name", "city", "type", "priority", "status", "offer", "notes"].forEach(x => f[x] = (el("al_" + x) || {}).value);
+      const err = addLead(f);
+      if (err) { el("al_msg").textContent = err; return; }
+      render(); const m = el("al_msg"); if (m) m.textContent = "Added @" + String(f.handle).replace(/^@/, "") + ". Find it in MAP \u2192 By status.";
+    });
     const resetBtn = el("resetProgress");
     if (resetBtn) resetBtn.addEventListener("click", () => {
       if (confirm("Clear every checkbox, note and quest number you've saved in this browser? This can't be undone.")) {
@@ -4263,7 +4212,7 @@ const OPS = {
     const it = e.target.closest(".item"); if (it) { S.sel[key()] = it.dataset.id; render(); }
   });
   document.addEventListener("keydown", e => {
-    const typing = document.activeElement && (document.activeElement.id === "q" || document.activeElement.tagName === "TEXTAREA" || document.activeElement.tagName === "INPUT");
+    const typing = document.activeElement && (document.activeElement.id === "q" || ["TEXTAREA", "INPUT", "SELECT"].includes(document.activeElement.tagName));
     if (typing) { if (e.key === "Escape" && document.activeElement.id === "q") { S.q = ""; render(); el("q").blur(); } return; }
     if (e.key === "ArrowDown") { e.preventDefault(); return move(1); }
     if (e.key === "ArrowUp") { e.preventDefault(); return move(-1); }
