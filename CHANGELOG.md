@@ -2,7 +2,7 @@
 
 Newest first. One line per change: date · project · what changed. Every project adds a line when it pushes (see UPDATING.md).
 
-- 2026-12-19 · 00 Hub · 16 lead rows caught up with the Instagram inbox: 3 unlogged replies, 4 unlogged DMs, strike counts (djboogi, _theanomly, foolcoolboi), last-message dates, and 2 rows back to To DM; note added.
+- 2026-12-19 · 00 Hub · 16 lead rows caught up with the Instagram inbox: 3 unlogged replies, 4 unlogged DMs, strike counts and statuses (djboogi at 3, _theanomly blocked at 4, foolcoolboi unreachable), last-message dates, and 2 rows back to To DM; note added.
 - 2026-12-18 · 00 Hub · Lead statuses caught up with the decision log (AN0MLY and Digital Circus LV to Unfollow, SABIVN.DUBZ blacklisted, Carrie and INSAN3 on Keep, Andy De Rojas quoted); quest pointers moved to 02; 3 new quests from the domain fix and the SOW; note on the new lead pipeline.
 - 2026-12-18 · 00 Hub · Shared state: STATE.md (plain-text trackers, lead notes left out), this log, UPDATING.md, tools/build_state.py and tools/check.py, and an automatic STATE.md refresh on every push (including Friday xp-log.json uploads).
 - 2026-12-18 · 00 Hub · Care is $35/mo (11/14 price) in the menu mirror; 8 side quests from folding in project 01; a note on the fold-in.
