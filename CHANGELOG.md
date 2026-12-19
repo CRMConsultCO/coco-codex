@@ -1,0 +1,9 @@
+# Codex change log
+
+Newest first. One line per change: date · project · what changed. Every project adds a line when it pushes (see UPDATING.md).
+
+- 2026-12-18 · 00 Hub · Shared state: STATE.md (plain-text trackers, lead notes left out), this log, UPDATING.md, tools/build_state.py and tools/check.py, and an automatic STATE.md refresh on every push (including Friday xp-log.json uploads).
+- 2026-12-18 · 00 Hub · Care is $35/mo (11/14 price) in the menu mirror; 8 side quests from folding in project 01; a note on the fold-in.
+- 2026-12-18 · 00 Hub · 12 side quests from the 02 build review, and a note on it.
+- 2026-12-17 · 00 Hub · Tracker t1: editable leads, MAP → Due, add lead, payment logging; OPS moved to the Manifesto.
+- 2026-12-17 · 00 Hub · Duet setup side quests, the Silent Connectors bestiary entry, and Duet tools.
