@@ -7,18 +7,17 @@
 - Total: $35
 
 ## Leads
-172 leads. By status: Followed 98, DMed 44, Blacklisted 18, Replied 4, Warmed 3, Unfollow (temp block/restrict) 2, Blocked (revisit) 1, Paid 1, To research 1
+172 leads. By status: Followed 98, DMed 40, Blacklisted 19, Unfollow (temp block/restrict) 4, Replied 4, Warmed 3, Blocked (revisit) 1, Quoted 1, Paid 1, To research 1
 
-### Follow-ups due or overdue as of 2026-12-18 (7)
+### Follow-ups due or overdue as of 2026-12-18 (5)
 - 2026-10-15 · @foolcoolboi · DMed · P2 good
-- 2026-10-23 · @_theanomly · DMed · P1 hot
-- 2026-10-23 · @digitalcircuslv · DMed · P1 hot
 - 2026-10-23 · @ikyvickymusic · Replied · P1 hot
 - 2026-10-23 · @smkemusic · Replied · P1 hot
 - 2026-10-23 · @tkanadubz · Replied · P1 hot
 - 2026-11-17 · @insan3_la · DMed · P2 good
 
-### Replied or quoted (4)
+### Replied or quoted (5)
+- @djrojas36 · Quoted · offer: $50 link page
 - @ikyvickymusic · Replied · offer: Free flyer → $25 page
 - @smkemusic · Replied · offer: Free flyer → $25 page
 - @tkanadubz · Replied · offer: $25 Quick Page
@@ -48,13 +47,15 @@
 - **Coco** · P2 · Inbox: Decide when client-ownership-promise.md gets signed (claude/client-ownership-promise.md)
 - **Coco** · P2 · Inbox · due 2027-01-07: Trim Duet routines before the promo credit ends (Manifesto: TOOLS > Duet)
 - **Coco** · P2 · Inbox: Mahalo v6: deploy the note-form Apps Script under a Google account you can open (not the suspended Workspace) and send the /exec link (02 chat: Kawaii Y2K homepage design)
-- **Coco** · P2 · Inbox: Review the Red OS /follow and Hinterlands drafts, then hand them to a new 02 chat (Hub: engineering-prompts-drafts-2026-12-04.md)
-- **Coco** · P2 · Inbox: Review the DJ Rojas mockup brief and move it into 02 (Hub: ceo-to-engineering-djrojas-mockup-2026-12-02.md)
-- **Coco** · P2 · Inbox: Fix the SOW template before using it: accounts in the client's name (not ours), no 14-day access-notice clause, and the change-order rule (+15%) (Hub: SOW template (from 01))
+- **Coco** · P2 · Inbox: Review the Red OS /follow and Hinterlands drafts, then hand them to a new 02 chat (02 Context: engineering-prompts-drafts-2026-12-04.md)
+- **Coco** · P2 · Inbox: Review the DJ Rojas mockup brief (now in 02) (02 Context: ceo-to-engineering-djrojas-mockup-2026-12-02.md)
+- **Coco** · P2 · Inbox: Fix the SOW template before using it: accounts in the client's name (not ours), no 14-day access-notice clause, and the change-order rule (+15%) — fixed 12/18 (template-scope-of-work.md in the Hub); attorney review still needed (Hub: SOW template (from 01))
 - **Coco** · P2 · Inbox: Business setup: confirm a business bank account separate from personal, and set aside tax money from every payment (no doc)
+- **Coco** · P2 · Inbox: Decide the deposit for system builds (the $25-down rule was written for small items) (Hub: template-scope-of-work.md)
+- **Coco** · P2 · Inbox: Check the Stripe, PayPal, and Wave descriptors for leftover "CRM Consult Co." (Hub: decision log 12/18)
 - **Coco** · P2 · This week: Run each account skill once: coco-dm-drafter, coco-client-scoping, and coco-regroup (Manifesto: TOOLS > Skills)
 - **Coco** · P2 · This week: Home services site: re-upload style.css to Cloudflare and retest the mobile gutter (02 chat: Home services website setup)
-- **Coco** · P2 · This week: Move 4 templates from 01 to 02 (link page, review link, project dashboard, and handoff doc) and the SOW template to the Hub, then archive 01 (Hub: decision log 12/18)
+- **Coco** · P2 · This week: Move 4 templates from 01 to 02 (link page, review link, project dashboard, and handoff doc) and the SOW template to the Hub, then archive 01 — done 12/18; check it off (Hub: decision log 12/18)
 - **Coco** · P3 · Blocked: Cancel or let run the stale propagation-check scheduled task (no doc)
 - **Coco** · P3 · Inbox: Say whether the lapsed Oct 31 menu lock is fine as-is (claude/Offerings_and_Pricing.md)
 - **Coco** · P3 · Inbox: Decide what to do with the TKANA thread (test build + $25 terms sent 10/14, no visible resolution) (no doc)
@@ -62,10 +63,11 @@
 - **Coco** · P3 · Inbox: Business setup: get general liability and E&O insurance quotes, and check Denver's business license rules (no doc)
 - **Coco** · P3 · Inbox: Business setup: write a late-payment and client-goes-quiet policy, plus an "if I get hit by a bus" doc (no doc)
 - **Coco** · P3 · Inbox: Run a free USPTO trademark search before filing the trade name (no doc)
-- **Engineering** · P1 · Doing: Push the crmcoco.com fix: header text and email links to DM (8 files), plus robots.txt, sitemap.xml, and follow-os.html (02 chat: COCO Systems domain cutover)
-- **Engineering** · P1 · Inbox: Fix the get-started form: it sends to an Apps Script on the suspended Workspace account, so new leads land where you can't read them (02 chat: COCO Systems domain cutover)
+- **Engineering** · P1 · Doing: Push the crmcoco.com fix: header text and email links to DM (8 files), plus robots.txt, sitemap.xml, and follow-os.html — shipped 12/18 (a505c76); check it off (02 chat: COCO Systems domain cutover)
 - **Engineering** · P2 · Inbox: Confirm how many Quick Page templates exist (the menu promises 1 of 3) (INV > Services)
 - **Engineering** · P3 · Blocked: GitHub Pages ‘Enforce HTTPS’ setting (needs admin login) (no doc)
+- **Engineering** · P3 · Blocked: When Workspace returns, put an email address back on crmcoco.com (info@crmcoco.com) (02 chat: COCO Systems domain cutover)
+- **Engineering** · P3 · Inbox: Wire get-started to a backend you can read (since 12/18 it's a DM button; the old form sent to the suspended Workspace) (02 chat: COCO Systems domain cutover)
 - **Engineering** · P3 · Inbox: IT Drive-Thru: rebuild the exterior building front and neon sign (02: new chat after the cockpit)
 - **Engineering** · P3 · Inbox: IT Drive-Thru: build the full-screen radio overlay (02: new chat after the cockpit)
 - **Engineering** · P3 · Inbox: Link page template: decide its footer line (now "Owned by [name] · built by COCO Systems") (02: template-link-page.html)
@@ -133,6 +135,12 @@
 - crmcoco.com still showed the old CRMCONSULTCO.COM header and sent email links to a Workspace inbox you can't read. The fix is ready in the domain cutover chat.
 - The get-started form sends to an Apps Script on the suspended Workspace account.
 
+### 2026-12-18: New lead pipeline: inbox, tiers, close, build after deposit
+- Links land in lead-inbox.md in the Hub. Claude qualifies 30 at a time into P1, P2, P3, or skip. Only P1s and P2s come onto this board.
+- P1s get a DM the same day as the warm-up; P2s the day after. Three messages with no reply, then Unfollow.
+- A bite gets a simple plan with the price and payment link. We build only after the deposit; unpaid samples are prototypes and portfolio work.
+- Lead statuses caught up with the decision log: AN0MLY and Digital Circus LV to Unfollow, SABIVN.DUBZ blacklisted, Carrie and INSAN3 on Keep, Andy De Rojas quoted at $50.
+
 ### 2026-12-17: Claude and Duet roles, three account skills
 - Claude is the workshop (builds, decisions, lead research, and drafts); Duet is the front desk (watches, reminds, and keeps the scoreboard); Coco sends, pays, signs, and publishes.
 - Three account skills for Claude and Duet: coco-dm-drafter, coco-client-scoping, and coco-regroup.
@@ -170,9 +178,3 @@
 - Age line only in Terms (clients 18+).
 - Change orders: normal rate +15%, quoted in writing.
 - P0-1/3/5/6/7 count as sales infrastructure.
-
-### 2026-10-09: Care + subscription ladder, capacity
-- Freedom number $4,000/mo take-home (~$5,650 gross).
-- Care ladder from $1 supporter to 20-hr retainer; all optional, cancel anytime.
-- Public line: "No required monthly fee. Optional care from $25/mo." (Raised to $35/mo for new signups on 11/14.)
-- Seat caps: about 40 Care seats to start.
