@@ -2,6 +2,7 @@
 
 Newest first. One line per change: date · project · what changed. Every project adds a line when it pushes (see UPDATING.md).
 
+- 2026-12-20 · 00 Hub · TODAY › Dailies: the Instagram post note now asks for a laptop shot or a screen recording of COCO Systems progress.
 - 2026-12-20 · 00 Hub · TODAY tab (Habitica-style): Habits, Dailies, To-Dos, and Rewards on the same quest log; own to-dos; Codex dailies for side quest, create, and post (10 XP each); export now carries checkmarks and to-dos.
 - 2026-12-19 · 00 Hub · 16 lead rows caught up with the Instagram inbox: 3 unlogged replies, 4 unlogged DMs, strike counts and statuses (djboogi at 3, _theanomly blocked at 4, foolcoolboi unreachable), last-message dates, and 2 rows back to To DM; note added.
 - 2026-12-18 · 00 Hub · Lead statuses caught up with the decision log (AN0MLY and Digital Circus LV to Unfollow, SABIVN.DUBZ blacklisted, Carrie and INSAN3 on Keep, Andy De Rojas quoted); quest pointers moved to 02; 3 new quests from the domain fix and the SOW; note on the new lead pipeline.
