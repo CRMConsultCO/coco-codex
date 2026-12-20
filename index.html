@@ -3862,7 +3862,20 @@ const QUESTS = {
   ]
  },
  "levels": [0, 100, 250, 500, 850, 1300, 1900, 2600, 3500, 4600],
- "level_step_after": 1300
+ "level_step_after": 1300,
+ "hq": {
+  "habits": ["follows", "warmups", "asks", "replies", "quotes", "delivered"],
+  "dailies": [
+   { "key": "d_side",   "label": "One side quest",                 "time": "1:30 PM", "xp": 10, "note": "Top P1 in To-Dos. Starting it counts." },
+   { "key": "d_create", "label": "Create something small (20 min)", "time": "2:00 PM", "xp": 10, "note": "Write, edit, or mix. Builds the portfolio." },
+   { "key": "d_post",   "label": "Instagram post",                  "time": "3:00 PM", "xp": 10, "note": "A photo or clip of you working, or of finished work." }
+  ],
+  "loop_time": "7:30 AM",
+  "rewards": [
+   { "at": 500,  "label": "An MTGA purchase you pick" },
+   { "at": 1000, "label": "Something for your suits or your camera kit" }
+  ]
+ }
 };
 /* =================== END QUEST RULES ====================== */
 /* OPS (12/11) moved to the Manifesto on 12/17: TOOLS tab. */
@@ -3961,6 +3974,47 @@ const QUESTS = {
   .mynote { width: 100%; background: #031006; border: 1px solid var(--line); color: var(--g); font: inherit; padding: 6px 8px; margin-top: 4px; resize: vertical; outline: none; }
   .mynote:focus { border-color: var(--g); }
 
+  /* ---------- TODAY: Habitica-style board ---------- */
+  #hq { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px 90px; display: none; }
+  body.hqon #hq { display: block; }
+  body.hqon main, body.hqon nav.subs { display: none; }
+  body.hqon footer { display: none; }
+  .hqtop { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; color: var(--dim); font-size: 12px; margin: 2px 2px 10px; }
+  .hqtop b { color: var(--g2); font-weight: 400; }
+  .hqh { color: var(--amber); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin: 16px 2px 6px; }
+  .card { display: flex; align-items: stretch; border: 1px solid var(--line); background: var(--panel); margin: 0 0 8px; min-height: 62px; }
+  .card .side { width: 54px; flex: 0 0 54px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--bg); text-shadow: none; }
+  .card .side.plus { background: var(--g); }
+  .card .side.minus { background: #1d3a24; color: var(--g2); }
+  .card .side.box { background: var(--amber); }
+  .card.done .side.box { background: #1d3a24; color: var(--g); }
+  .card .side.box i { width: 22px; height: 22px; border: 2px solid rgba(0,0,0,0.45); display: block; font-style: normal; line-height: 18px; text-align: center; font-size: 16px; }
+  .card.done .side.box i { border-color: var(--g); }
+  .card .side.circ i { border-radius: 50%; }
+  .card .body { flex: 1; min-width: 0; padding: 9px 12px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .card .ttl { color: var(--g2); font-size: 15px; }
+  .card.done .ttl { color: var(--dim); text-decoration: line-through; }
+  .card .sub { color: var(--dim); font-size: 12px; }
+  .card .sub.clk { align-self: flex-end; }
+  .card .cnt { flex: 0 0 auto; align-self: center; margin-right: 10px; border: 1px solid var(--dim); color: var(--g2); font-size: 12px; padding: 2px 6px; text-align: center; min-width: 38px; }
+  .card .cnt.ok { border-color: var(--g); background: rgba(54,240,117,0.15); }
+  .card .cl { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12px; color: var(--dim); }
+  .card .cl li.ok { color: var(--g); }
+  .card .jump { align-self: flex-start; margin-top: 6px; font-size: 12px; border: 1px solid var(--g); padding: 2px 8px; color: var(--g); }
+  .card.locked { opacity: 0.6; }
+  .hqadd { display: flex; gap: 6px; margin: 0 0 10px; }
+  .hqadd input { flex: 1; background: #031006; border: 1px solid var(--line); color: var(--g2); font: inherit; padding: 10px; outline: none; }
+  .hqadd button { border: 1px solid var(--g); padding: 0 14px; color: var(--g); }
+  .hqfilt { display: flex; gap: 14px; margin: 0 2px 10px; font-size: 13px; }
+  .hqfilt button { color: var(--dim); }
+  .hqfilt button.on { color: var(--g); border-bottom: 2px solid var(--g); }
+  #hqnav { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #040a05; border-top: 1px solid var(--line); }
+  body.hqon #hqnav { display: flex; }
+  #hqnav button { flex: 1; padding: 10px 4px 12px; color: var(--dim); font-size: 12px; letter-spacing: 0.06em; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  #hqnav button b { font-size: 18px; font-weight: 400; }
+  #hqnav button.on { color: var(--g); }
+  .meter.big { height: 12px; }
+
   @media (max-width: 900px) {
     main { grid-template-columns: 1fr; grid-template-rows: minmax(150px, 38vh) 1fr; }
     .list { border-right: 0; border-bottom: 1px solid var(--line); }
@@ -3984,6 +4038,8 @@ const QUESTS = {
   <div class="list" id="list" role="listbox" aria-label="Entries"></div>
   <section class="detail" id="detail" aria-live="polite"></section>
 </main>
+<section id="hq" aria-live="polite"></section>
+<nav id="hqnav" aria-label="Today sections"></nav>
 <footer id="foot"></footer>
 <script>
 (function () {
@@ -4004,10 +4060,10 @@ const QUESTS = {
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return { done: {}, notes: {} };
+      if (!raw) return { done: {}, notes: {}, todos: [] };
       const p = JSON.parse(raw);
-      return { done: p.done || {}, notes: p.notes || {} };
-    } catch (e) { return { done: {}, notes: {} }; }
+      return { done: p.done || {}, notes: p.notes || {}, todos: p.todos || [] };
+    } catch (e) { return { done: {}, notes: {}, todos: [] }; }
   }
   function saveProgress() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(PROGRESS)); } catch (e) { /* per-viewer only, fine to lose */ }
@@ -4017,7 +4073,7 @@ const QUESTS = {
   function setNote(id, text) { PROGRESS.notes[id] = text; saveProgress(); }
 
   const sideIds = () => C.quests.side.map((t, i) => "sq" + i);
-  const sideDoneCount = () => sideIds().filter(id => PROGRESS.done[id]).length;
+  const sideDoneCount = () => sideIds().filter(id => PROGRESS.done[id]).length + (PROGRESS.todos || []).filter(t => t.done).length;
 
   /* ---------- q1: daily/weekly quest log + XP + level (counts only, no client data) ---------- */
   const Q = QUESTS;
@@ -4040,7 +4096,8 @@ const QUESTS = {
   const num = v => Math.max(0, Number(v) || 0);
   const dayActionXP = d => LOG_FIELDS.reduce((s, f) => s + num(d[f]) * Q.xp[f].each, 0);
   const dailyCleared = d => Q.daily.goals.every(g => num(d[g.key]) >= g.min);
-  const dayXP = d => dayActionXP(d) + (dailyCleared(d) ? Q.daily.bonus : 0);
+  const HQD = (Q.hq && Q.hq.dailies) || [];
+  const dayXP = d => dayActionXP(d) + (dailyCleared(d) ? Q.daily.bonus : 0) + HQD.reduce((s, x) => s + (num(d[x.key]) ? x.xp : 0), 0);
   function weekTotals(wk) {
     const t = {}; LOG_FIELDS.forEach(f => t[f] = 0);
     const m = merged();
@@ -4069,7 +4126,7 @@ const QUESTS = {
   }
   function setWeekDecision(wk, on) { LOG.weeks[wk] = Object.assign({}, LOG.weeks[wk], { decision: !!on }); saveLog(); }
   function exportLog() {
-    const blob = new Blob([JSON.stringify(Object.assign(merged(), { leads: mergedLeads() }), null, 1)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(Object.assign(merged(), { leads: mergedLeads(), progress: PROGRESS }), null, 1)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "xp-log.json"; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -4178,7 +4235,16 @@ const QUESTS = {
   renderXP();
   if (location.protocol.startsWith("http")) {
     fetch("xp-log.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
-      if (j) { REPO_LOG = { days: j.days || {}, weeks: j.weeks || {} }; if (j.leads) REPO_LEADS = { edits: j.leads.edits || {}, added: j.leads.added || [] }; renderXP(); if (typeof render === "function") render(); }
+      if (j) {
+        REPO_LOG = { days: j.days || {}, weeks: j.weeks || {} }; if (j.leads) REPO_LEADS = { edits: j.leads.edits || {}, added: j.leads.added || [] };
+        if (j.progress) {
+          Object.keys(j.progress.done || {}).forEach(k => { if (!(k in PROGRESS.done)) PROGRESS.done[k] = j.progress.done[k]; });
+          const have = new Set((PROGRESS.todos || []).map(t => t.id));
+          (j.progress.todos || []).forEach(t => { if (!have.has(t.id)) PROGRESS.todos.push(t); });
+          saveProgress();
+        }
+        renderXP(); if (typeof render === "function") render();
+      }
     }).catch(() => {});
   }
 
@@ -4366,19 +4432,137 @@ const QUESTS = {
 
   };
 
+  /* ---------- TODAY (2026-12-20): Habitica-style board. Habits / Dailies / To-Dos / Rewards on the same quest log ---------- */
+  const HQ_SECTIONS = [["Habits", "+/\u2212"], ["Dailies", "\u2610"], ["To-Dos", "\u2713"], ["Rewards", "\u2605"]];
+  const hqStatusOrder = s => ({ Doing: 1, "This week": 2, Inbox: 3, Blocked: 4 }[s] || 9);
+  const shortDate = d => d ? String(d).slice(5).replace("-", "/") : "";
+  function hqHabits() {
+    const k = todayKey(), d = dayOf(k), wk = weekTotals(weekStart(k));
+    const card = (f) => "<div class=\"card\"><button class=\"side plus\" data-hqp=\"" + f + "\" aria-label=\"Add one: " + esc(Q.xp[f].label) + "\">+</button>" +
+      "<div class=\"body\"><span class=\"ttl\">" + esc(Q.xp[f].label) + "</span><span class=\"sub\">" + esc(Q.xp[f].hint) + " \u00b7 " + Q.xp[f].each + " XP</span>" +
+      "<span class=\"sub\">Today " + num(d[f]) + " \u00b7 this week " + num(wk[f]) + "</span></div>" +
+      "<button class=\"side minus\" data-hqm=\"" + f + "\" aria-label=\"Take one back: " + esc(Q.xp[f].label) + "\">\u2212</button></div>";
+    const pay = "<div class=\"card\"><button class=\"side plus\" data-hqpay=\"1\" aria-label=\"Log a payment\">$</button>" +
+      "<div class=\"body\"><span class=\"ttl\">Payment received</span><span class=\"sub\">Asks for the amount \u00b7 " + Q.xp.payments.each + " XP + 1 XP per dollar</span>" +
+      "<span class=\"sub\">Today " + num(d.payments) + " (" + money(num(d.dollars)) + ") \u00b7 this week " + money(num(wk.dollars)) + "</span></div>" +
+      "<button class=\"side minus\" data-hqpay=\"-1\" aria-label=\"Take back a payment\">\u2212</button></div>";
+    return "<div class=\"hqh\">Habits \u00b7 tap + when it happens</div>" + Q.hq.habits.map(card).join("") + pay +
+      "<p class=\"note\">Working a lead in MAP counts these for you. Tap here only for things you didn't log there.</p>";
+  }
+  function hqDailies() {
+    const k = todayKey(), d = dayOf(k), wkKey = weekStart(k), t = weekTotals(wkKey);
+    const loopOk = dailyCleared(d);
+    const cl = Q.daily.goals.map(g => { const ok = num(d[g.key]) >= g.min; return "<li class=\"" + (ok ? "ok" : "") + "\">" + (ok ? "\u2713 " : "\u25cb ") + esc(g.label) + (g.key === "logged" ? "" : " (" + num(d[g.key]) + "/" + g.min + ")") + "</li>"; }).join("");
+    const doneN = Q.daily.goals.filter(g => num(d[g.key]) >= g.min).length;
+    const loop = "<div class=\"card" + (loopOk ? " done" : "") + "\"><div class=\"side box\"><i>" + (loopOk ? "\u2713" : "") + "</i></div>" +
+      "<div class=\"body\"><span class=\"ttl\">Daily money loop</span><span class=\"sub\">Replies first, then follow-ups due, then new warm-ups and DMs. Max 20 DMs.</span>" +
+      "<ul class=\"cl\">" + cl + "</ul><button class=\"jump\" data-hqjump=\"due\">Open MAP \u2192 Due</button><span class=\"sub clk\">\u23f0 " + esc(Q.hq.loop_time) + " \u00b7 +" + Q.daily.bonus + " XP when clear</span></div>" +
+      "<span class=\"cnt" + (loopOk ? " ok" : "") + "\">" + doneN + "/" + Q.daily.goals.length + "</span></div>";
+    const man = HQD.map(x => { const on = !!num(d[x.key]);
+      return "<div class=\"card" + (on ? " done" : "") + "\"><button class=\"side box\" data-hqd=\"" + x.key + "\" aria-label=\"Check: " + esc(x.label) + "\"><i>" + (on ? "\u2713" : "") + "</i></button>" +
+        "<div class=\"body\"><span class=\"ttl\">" + esc(x.label) + "</span><span class=\"sub\">" + esc(x.note) + "</span><span class=\"sub clk\">\u23f0 " + esc(x.time) + " \u00b7 " + x.xp + " XP</span></div></div>"; }).join("");
+    const wOk = weeklyCleared(wkKey);
+    const wcl = Q.weekly.goals.map(g => { const ok = num(t[g.key]) >= g.min;
+      const v = g.key === "dollars" ? money(num(t[g.key])) + "/" + money(g.min) : num(t[g.key]) + "/" + g.min;
+      return "<li class=\"" + (ok ? "ok" : "") + "\">" + (ok ? "\u2713 " : "\u25cb ") + esc(g.label) + (g.key === "decision" ? " <button class=\"jump\" data-hqdec=\"" + wkKey + "\">" + (ok ? "undo" : "I cleared one") + "</button>" : " (" + v + ")") + "</li>"; }).join("");
+    const wN = Q.weekly.goals.filter(g => num(t[g.key]) >= g.min).length;
+    const week = "<div class=\"card" + (wOk ? " done" : "") + "\"><div class=\"side box\"><i>" + (wOk ? "\u2713" : "") + "</i></div>" +
+      "<div class=\"body\"><span class=\"ttl\">Weekly quest</span><span class=\"sub\">Week of " + esc(wkKey) + " \u00b7 Monday to Sunday</span><ul class=\"cl\">" + wcl + "</ul>" +
+      "<span class=\"sub clk\">+" + Q.weekly.bonus + " XP when clear</span></div><span class=\"cnt" + (wOk ? " ok" : "") + "\">" + wN + "/" + Q.weekly.goals.length + "</span></div>";
+    return "<div class=\"hqh\">Today \u00b7 " + esc(k) + "</div>" + loop + man + "<div class=\"hqh\">This week</div>" + week;
+  }
+  function hqTodos() {
+    const side = C.quests.side.map((t, i) => ({ id: "sq" + i, t: t }));
+    const mine = side.filter(x => S.hqAll || x.t.owner === "Coco");
+    const custom = (PROGRESS.todos || []).map(x => ({ id: x.id, custom: true, t: { task: x.text, owner: "Coco", status: "Inbox", priority: "", due: x.due || "" } }));
+    const all = custom.concat(mine);
+    const isDone = x => x.custom ? !!(PROGRESS.todos.find(y => y.id === x.id) || {}).done : !!PROGRESS.done[x.id];
+    const open = all.filter(x => !isDone(x)).sort((a, b) => (b.custom ? 1 : 0) - (a.custom ? 1 : 0) || hqStatusOrder(a.t.status) - hqStatusOrder(b.t.status) || prio(a.t.priority) - prio(b.t.priority));
+    const done = all.filter(isDone);
+    const card = x => { const d = isDone(x);
+      const sub = [x.t.priority, x.t.status, x.t.due ? "due " + shortDate(x.t.due) : "", S.hqAll ? x.t.owner : ""].filter(Boolean).join(" \u00b7 ");
+      return "<div class=\"card" + (d ? " done" : "") + "\"><button class=\"side box circ\" data-hqt=\"" + esc(x.id) + "\" aria-label=\"" + (d ? "Mark not done: " : "Mark done: ") + esc(x.t.task) + "\"><i>" + (d ? "\u2713" : "") + "</i></button>" +
+        "<div class=\"body\"><span class=\"ttl\">" + esc(x.t.task) + "</span>" + (sub ? "<span class=\"sub\">" + esc(sub) + "</span>" : "") +
+        (x.t.doc ? "<span class=\"sub\">" + esc(x.t.doc) + "</span>" : "") + "</div>" +
+        (x.custom ? "<button class=\"side minus\" data-hqdel=\"" + esc(x.id) + "\" aria-label=\"Remove this to-do\">\u00d7</button>" : "") + "</div>"; };
+    return "<div class=\"hqadd\"><input id=\"hqnew\" placeholder=\"Add a work to-do\" aria-label=\"New to-do\"><button id=\"hqaddbtn\">Add</button></div>" +
+      "<div class=\"hqfilt\"><button data-hqall=\"0\" class=\"" + (S.hqAll ? "" : "on") + "\">Mine</button><button data-hqall=\"1\" class=\"" + (S.hqAll ? "on" : "") + "\">All owners</button></div>" +
+      "<div class=\"hqh\">Open \u00b7 " + open.length + " \u00b7 " + Q.side_quest_xp + " XP each</div>" + open.map(card).join("") +
+      (done.length ? "<div class=\"hqh\">Done \u00b7 " + done.length + "</div>" + done.map(card).join("") : "");
+  }
+  function hqRewards() {
+    const have = collectedNow(), xp = totalXP(), lv = levelOf(xp);
+    const lvCard = "<div class=\"card\"><div class=\"side plus\">\u2605</div><div class=\"body\"><span class=\"ttl\">Level " + (lv + 1) + "</span>" +
+      "<div class=\"meter big\"><i style=\"width:" + Math.max(1, Math.min(100, ((xp - levelStart(lv)) / (levelStart(lv + 1) - levelStart(lv))) * 100)) + "%\"></i></div>" +
+      "<span class=\"sub\">" + xp.toLocaleString("en-US") + " / " + levelStart(lv + 1).toLocaleString("en-US") + " XP</span></div></div>";
+    const cards = (Q.hq.rewards || []).map(r => { const open = have >= r.at;
+      return "<div class=\"card" + (open ? "" : " locked") + "\"><div class=\"side " + (open ? "plus" : "minus") + "\">" + (open ? "\u2605" : "\u2022") + "</div><div class=\"body\">" +
+        "<span class=\"ttl\">" + esc(r.label) + "</span><div class=\"meter big\"><i style=\"width:" + Math.max(1, Math.min(100, have / r.at * 100)) + "%\"></i></div>" +
+        "<span class=\"sub\">" + (open ? "Unlocked \u00b7 " : "Unlocks at ") + money(r.at) + " collected \u00b7 " + money(have) + " so far</span></div></div>"; }).join("");
+    return "<div class=\"hqh\">Next level</div>" + lvCard + "<div class=\"hqh\">Real rewards \u00b7 paid from money you earned</div>" + cards +
+      "<p class=\"note\">Collected comes from the STAT revenue figure plus payments logged since " + esc(syncDay) + ". Edit rewards in the QUESTS \u2192 hq block of index.html.</p>";
+  }
+  function renderHQ() {
+    const k = todayKey(), d = dayOf(k);
+    const top = "<div class=\"hqtop\"><span>Today <b>" + dayXP(d) + " XP</b></span><span>Streak <b>" + streak() + "d</b></span><span>Collected <b>" + money(collectedNow()) + "</b></span></div>";
+    const body = { "Habits": hqHabits, "Dailies": hqDailies, "To-Dos": hqTodos, "Rewards": hqRewards }[S.hq]();
+    el("hq").innerHTML = top + body;
+    el("hqnav").innerHTML = HQ_SECTIONS.map(x => "<button data-hqs=\"" + x[0] + "\" class=\"" + (S.hq === x[0] ? "on" : "") + "\"><b>" + x[1] + "</b>" + x[0] + "</button>").join("");
+    el("foot").innerHTML = "";
+    const inp = el("hqnew");
+    if (inp) inp.addEventListener("keydown", e => { if (e.key === "Enter") { const b = el("hqaddbtn"); if (b) b.click(); } });
+  }
+  function hqClick(e) {
+    const g = sel => e.target.closest(sel);
+    let b;
+    if ((b = g("[data-hqs]"))) { S.hq = b.dataset.hqs; render(); el("hq").scrollTop = 0; return true; }
+    if ((b = g("[data-hqp]"))) { bumpToday(b.dataset.hqp, 1); render(); return true; }
+    if ((b = g("[data-hqm]"))) { const f = b.dataset.hqm; if (num(dayOf(todayKey())[f]) > 0) bumpToday(f, -1); render(); return true; }
+    if ((b = g("[data-hqpay]"))) {
+      const sign = +b.dataset.hqpay, raw = prompt(sign > 0 ? "Amount received ($)?" : "Amount to take back ($)?");
+      const amt = Math.round(Number(raw) * 100) / 100; if (!(amt > 0)) return true;
+      const d = dayOf(todayKey());
+      if (sign > 0) { bumpToday("payments", 1); bumpToday("dollars", amt); }
+      else { if (num(d.payments) > 0) bumpToday("payments", -1); bumpToday("dollars", -Math.min(amt, num(d.dollars))); }
+      render(); return true;
+    }
+    if ((b = g("[data-hqd]"))) { const f = b.dataset.hqd; setDayField(todayKey(), f, num(dayOf(todayKey())[f]) ? 0 : 1); render(); return true; }
+    if ((b = g("[data-hqdec]"))) { const wk = b.dataset.hqdec; setWeekDecision(wk, !weekTotals(wk).decision); render(); return true; }
+    if ((b = g("[data-hqjump]"))) { goMapDue(); return true; }
+    if ((b = g("[data-hqall]"))) { S.hqAll = b.dataset.hqall === "1"; render(); return true; }
+    if ((b = g("[data-hqt]"))) {
+      const id = b.dataset.hqt, c = (PROGRESS.todos || []).find(t => t.id === id);
+      if (c) { c.done = !c.done; c.doneOn = c.done ? todayKey() : ""; saveProgress(); } else toggleDone(id);
+      render(); return true;
+    }
+    if ((b = g("[data-hqdel]"))) {
+      const id = b.dataset.hqdel; if (!confirm("Remove this to-do?")) return true;
+      PROGRESS.todos = (PROGRESS.todos || []).filter(t => t.id !== id); saveProgress(); render(); return true;
+    }
+    if (g("#hqaddbtn")) {
+      const v = String((el("hqnew") || {}).value || "").trim(); if (!v) return true;
+      PROGRESS.todos = PROGRESS.todos || []; PROGRESS.todos.unshift({ id: "my" + Date.now().toString(36), text: v, done: false, added: todayKey() });
+      saveProgress(); render(); const n = el("hqnew"); if (n) n.focus(); return true;
+    }
+    return false;
+  }
+
   /* ---------- state + render ---------- */
-  const TABS = Object.keys(V);
-  const S = { tab: 0, sub: {}, sel: {}, q: "" };
+  const TABS = ["TODAY"].concat(Object.keys(V));
+  const S = { tab: 0, sub: {}, sel: {}, q: "", hq: "Dailies", hqAll: false };
   const el = id => document.getElementById(id);
   let current = [];
 
-  function subsOf(t) { return Object.keys(V[TABS[t]]); }
+  function subsOf(t) { return TABS[t] === "TODAY" ? [] : Object.keys(V[TABS[t]]); }
   function subName() { const t = S.tab; return subsOf(t)[S.sub[t] || 0]; }
   function key() { return TABS[S.tab] + "/" + subName(); }
 
   function render() {
     el("tabs").innerHTML = TABS.map((t, i) => "<button data-tab=\"" + i + "\" class=\"" + (i === S.tab ? "on" : "") + "\">" + t + "</button>").join("") +
       "<span class=\"hint\">Q/E tabs · A/D sub-tabs · ↑/↓ select · / search</span>";
+    const isHQ = TABS[S.tab] === "TODAY";
+    document.body.classList.toggle("hqon", isHQ);
+    if (isHQ) { current = []; renderHQ(); renderXP(); return; }
     const subs = subsOf(S.tab);
     el("subs").innerHTML = subs.map((s, i) => "<button data-sub=\"" + i + "\" class=\"" + (i === (S.sub[S.tab] || 0) ? "on" : "") + "\">" + s + "</button>").join("") +
       "<label class=\"search\">SEARCH <input id=\"q\" type=\"search\" placeholder=\"filter this tab…\" value=\"" + esc(S.q) + "\" aria-label=\"Search this tab\"></label>";
@@ -4423,7 +4607,7 @@ const QUESTS = {
     const resetBtn = el("resetProgress");
     if (resetBtn) resetBtn.addEventListener("click", () => {
       if (confirm("Clear every checkbox, note and quest number you've saved in this browser? This can't be undone.")) {
-        PROGRESS = { done: {}, notes: {} }; saveProgress(); LOG = { days: {}, weeks: {} }; saveLog(); renderXP(); render();
+        PROGRESS = { done: {}, notes: {}, todos: [] }; saveProgress(); LOG = { days: {}, weeks: {} }; saveLog(); renderXP(); render();
       }
     });
     renderXP();
@@ -4438,7 +4622,8 @@ const QUESTS = {
     const li = el("list").querySelector(".item.sel .m"); if (li) li.textContent = fresh.meta || "";
   }
   function setTab(i) { S.tab = (i + TABS.length) % TABS.length; S.q = ""; render(); }
-  function setSub(i) { const n = subsOf(S.tab).length; S.sub[S.tab] = (i + n) % n; S.q = ""; render(); }
+  function goMapDue() { S.tab = TABS.indexOf("MAP"); S.sub[S.tab] = 0; S.q = ""; render(); }
+  function setSub(i) { const n = subsOf(S.tab).length; if (!n) return; S.sub[S.tab] = (i + n) % n; S.q = ""; render(); }
   function move(d) {
     if (!current.length) return;
     const i = current.findIndex(it => it.id === S.sel[key()]);
@@ -4449,6 +4634,7 @@ const QUESTS = {
 
   document.addEventListener("click", e => {
     const mk = e.target.closest("[data-mark]"); if (mk) { toggleDone(mk.dataset.mark); render(); return; }
+    if (hqClick(e)) return;
     const t = e.target.closest("[data-tab]"); if (t) return setTab(+t.dataset.tab);
     const s = e.target.closest("[data-sub]"); if (s) return setSub(+s.dataset.sub);
     const it = e.target.closest(".item"); if (it) { S.sel[key()] = it.dataset.id; render(); }
@@ -4464,7 +4650,7 @@ const QUESTS = {
     if (k === "a") return setSub((S.sub[S.tab] || 0) - 1);
     if (k === "d") return setSub((S.sub[S.tab] || 0) + 1);
     if (e.key >= "1" && e.key <= String(TABS.length)) return setTab(+e.key - 1);
-    if (e.key === "/") { e.preventDefault(); el("q").focus(); }
+    if (e.key === "/" && el("q")) { e.preventDefault(); el("q").focus(); }
   });
 
   render();
