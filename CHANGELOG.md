@@ -2,6 +2,7 @@
 
 Newest first. One line per change: date · project · what changed. Every project adds a line when it pushes (see UPDATING.md).
 
+- 2026-12-23 · 00 Hub · 2 Notion leads added to the map as Warmed; Instagram likes and one comment reply noted on 6 lead rows.
 - 2026-12-23 · 00 Hub · One lead moved from Followed to DMed.
 - 2026-12-23 · 00 Hub · One lead moved from P2 to Hold (A-tier).
 - 2026-12-23 · 00 Hub · One Notion lead added to the map as DMed.
