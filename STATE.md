@@ -7,22 +7,20 @@
 - Total: $35
 
 ## Leads
-172 leads. By status: Followed 90, DMed 36, Blacklisted 19, Replied 7, To DM 5, Warmed 5, Unfollow (temp block/restrict) 4, Blocked (revisit) 2, Quoted 1, No 1, Paid 1, To research 1
+172 leads. By status: Followed 90, DMed 36, Blacklisted 20, Replied 6, To DM 5, Warmed 5, Unfollow (temp block/restrict) 4, Blocked (revisit) 2, Quoted 1, No 1, Paid 1, To research 1
 
-### Follow-ups due or overdue as of 2026-12-23 (8)
+### Follow-ups due or overdue as of 2026-12-23 (7)
 - 2026-10-23 · @ikyvickymusic · Replied · P1 hot
 - 2026-10-23 · @smkemusic · Replied · P1 hot
 - 2026-10-23 · @tkanadubz · Replied · P1 hot
 - 2026-11-17 · @insan3_la · DMed · P2 good
 - 2026-12-19 · @djrojas36 · Quoted · P2 good
 - 2026-12-19 · @beegurtt · Replied · P2 good
-- 2026-12-19 · @wormdubs_ · Replied · P2 good
 - 2026-12-19 · @_zaface · Replied · P2 good
 
-### Replied or quoted (8)
+### Replied or quoted (7)
 - @djrojas36 · Quoted · offer: $50 link page
 - @beegurtt · Replied · offer: $99 upgrade
-- @wormdubs_ · Replied · offer: $25 Quick Page
 - @_zaface · Replied · offer: $1 Link Check
 - @ikyvickymusic · Replied · offer: Free flyer → $25 page
 - @smkemusic · Replied · offer: Free flyer → $25 page
