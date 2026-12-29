@@ -2,6 +2,7 @@
 
 Newest first. One line per change: date · project · what changed. Every project adds a line when it pushes (see UPDATING.md).
 
+- 2026-12-28 · 00 Hub · One lead moved from To DM to Blacklisted.
 - 2026-12-28 · 00 Hub · 8 new leads (2 P1 and 6 P2) added through xp-log.json, from the COCO Systems and CC Rizz chat.
 - 2026-12-23 · 00 Hub · 2 Notion leads added to the map as Warmed; Instagram likes and one comment reply noted on 6 lead rows.
 - 2026-12-23 · 00 Hub · One lead moved from Followed to DMed.
