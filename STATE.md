@@ -7,7 +7,7 @@
 - Total: $35
 
 ## Leads
-199 leads. By status: Followed 79, DMed 56, Blacklisted 21, To DM 18, Replied 7, Unfollow (temp block/restrict) 5, Warmed 5, No 3, Blocked (revisit) 2, Quoted 1, Paid 1, To research 1
+199 leads. By status: Followed 79, DMed 55, Blacklisted 21, To DM 18, Replied 8, Unfollow (temp block/restrict) 5, Warmed 5, No 3, Blocked (revisit) 2, Quoted 1, Paid 1, To research 1
 
 ### Follow-ups due or overdue as of 2027-01-01 (5)
 - 2026-10-23 · @smkemusic · Replied · P1 hot
@@ -16,11 +16,12 @@
 - 2026-12-19 · @beegurtt · Replied · P2 good
 - 2026-12-26 · @acid_jewels · DMed · P2 good
 
-### Replied or quoted (8)
+### Replied or quoted (9)
 - @djrojas36 · Quoted · offer: $50 link page
 - @beegurtt · Replied · offer: $99 upgrade
 - @_zaface · Replied · offer: $1 Link Check
 - @dj_jamr · Replied · offer: $25 Quick Page
+- @maxmegalv · Replied · offer: 
 - @ikyvickymusic · Replied · offer: Free flyer → $25 page
 - @smkemusic · Replied · offer: Free flyer → $25 page
 - @tkanadubz · Replied · offer: $25 Quick Page

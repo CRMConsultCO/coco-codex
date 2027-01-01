@@ -2,6 +2,7 @@
 
 Newest first. One line per change: date · project · what changed. Every project adds a line when it pushes (see UPDATING.md).
 
+- 2027-01-01 · 00 Hub · One lead moved from DMed to Replied.
 - 2027-01-01 · 00 Hub · One lead moved from Replied to No.
 - 2027-01-01 · 00 Hub · 5 leads moved from Warmed to DMed.
 - 2027-01-01 · 00 Hub · 8 leads moved to Warmed.
