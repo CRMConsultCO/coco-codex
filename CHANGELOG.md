@@ -2,6 +2,7 @@
 
 Newest first. One line per change: date · project · what changed. Every project adds a line when it pushes (see UPDATING.md).
 
+- 2027-01-01 · 00 Hub · 10 leads moved to DMed, one back to Followed, and 4 rows caught up with the Instagram inbox.
 - 2026-12-31 · 00 Hub · 6 leads already worked in Notion added to the map; one lead moved from Followed to No.
 - 2026-12-29 · 00 Hub · 9 creator leads (P2) added through xp-log.json, each with what they need help with.
 - 2026-12-28 · 00 Hub · One lead moved from To DM to Blacklisted.
