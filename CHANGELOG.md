@@ -2,6 +2,7 @@
 
 Newest first. One line per change: date · project · what changed. Every project adds a line when it pushes (see UPDATING.md).
 
+- 2027-01-01 · 00 Hub · One lead moved from To DM to Followed.
 - 2027-01-01 · 00 Hub · 4 more leads moved to DMed and one to Replied (1 added to the map).
 - 2027-01-01 · 00 Hub · Client terms and amounts, and lead names in two December notes, removed from the public page.
 - 2027-01-01 · 00 Hub · Lead notes removed from the public page and xp-log.json; they stay in Notion.
