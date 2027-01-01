@@ -23,3 +23,5 @@ Any COCO Systems Claude project (00 Hub, 01 Clients, 02 Engineering) may update 
 
 ## Never put here
 This repo is public. No client contact details or private client notes (those live in `client-roster.md` in the Hub project), and no passwords, API keys, tokens, or card numbers.
+
+Lead notes stay in Notion. Keep `notes` empty (`""`) on every lead in `index.html` and `xp-log.json`, and clear any typed notes from an export before you commit it.
