@@ -7,7 +7,7 @@
 - Total: $35
 
 ## Leads
-199 leads. By status: Followed 79, DMed 51, Blacklisted 21, To DM 18, Warmed 10, Replied 8, Unfollow (temp block/restrict) 5, Blocked (revisit) 2, No 2, Quoted 1, Paid 1, To research 1
+199 leads. By status: Followed 79, DMed 56, Blacklisted 21, To DM 18, Replied 8, Unfollow (temp block/restrict) 5, Warmed 5, Blocked (revisit) 2, No 2, Quoted 1, Paid 1, To research 1
 
 ### Follow-ups due or overdue as of 2027-01-01 (5)
 - 2026-10-23 · @smkemusic · Replied · P1 hot
