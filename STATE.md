@@ -162,7 +162,7 @@
 - Real root cause of the domain bug: site-wide hardcoded old-domain internal links, not just the Cloudflare redirect. Fixed, deployed, verified live.
 - BnP shoutout confirmed as the next content task (assets already staged); broader content creation resumes after.
 - “It's been 4 months. One real sale.” — client-scoping-manifesto.md written: intake, tiering, scope sheet, escalation triggers, handoff checklist.
-- Codex resynced live from Notion: 737 leads now (was 156 on 10/11). Surfaced: a $35/$45/$110 figure conflict on the one real sale, a Keep-exception checkbox gap for two personal contacts, Notion Tasks abandoned since ~10/11, and a same-day note that lead tracking may have moved to a Google Sheet.
+- Codex resynced live from Notion: 737 leads now (was 156 on 10/11). Surfaced: a figure conflict on the one real sale, a Keep-exception checkbox gap for two personal contacts, Notion Tasks abandoned since ~10/11, and a same-day note that lead tracking may have moved to a Google Sheet.
 - Both this file and the new Manifesto file are now interactive: progress saves in this browser (localStorage), not just in Notion or the project docs.
 
 ### 2026-10-11: Voice + originality, Codex approved
