@@ -2,6 +2,7 @@
 
 Newest first. One line per change: date · project · what changed. Every project adds a line when it pushes (see UPDATING.md).
 
+- 2027-01-01 · 00 Hub · 4 lead statuses updated.
 - 2027-01-01 · 00 Hub · 6 leads moved to No.
 - 2027-01-01 · 00 Hub · One lead moved to Warmed.
 - 2027-01-01 · 00 Hub · One lead moved to Warmed.
